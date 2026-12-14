@@ -1,4 +1,12 @@
-# Contrato vigente — Screwvivors BUILD 74
+# Contrato vigente — Screwvivors BUILD 75
+
+## Árvores de poder na BUILD 75
+
+As 14 árvores mantêm as entradas da BUILD 74. A revisão 9 inclui 71 módulos normais, sendo 15 avançados, além das 18 Gambiarras de chassi. O módulo avançado entra no sorteio após adquirir todos os requisitos exibidos na Oficina de Campo e no compêndio.
+
+Frente de Brasas propaga a queimadura uma vez. Estilhaço Glacial espalha resfriamento ao abater com um disparo. Fixação de Cerco troca 20% de movimento por um projétil extra após 0,6 s parado. Coleta em Marcha restaura um cartucho fora de recarga ao pegar XP em movimento, uma vez a cada 1,25 s. Mecanismo de Ciclo Curto oferece recargas mais breves em troca de um carregador menor.
+
+Combustão Concentrada, Impacto Cinético e Curto-Circuito deixam de reduzir cadência. Munição Ricochete, Fornalha, Processador de Experiência e Drone de Apoio deixam de alongar recarga. O catálogo migra valores canônicos e preserva os registros personalizados. As ondas, inimigos e a vida inicial do PROT seguem a BUILD 74.
 
 ## Idioma na BUILD 74
 

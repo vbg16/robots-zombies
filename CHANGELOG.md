@@ -1,3 +1,9 @@
+# BUILD75 — árvores de poder
+
+- 15 módulos avançados com requisitos visíveis e sinergias entre árvores.
+- Sete penalidades repetitivas removidas.
+- Catálogo com 89 registros, migração para revisão 9 e traduções em português e inglês.
+
 # BUILD70 — progressão unificada
 
 - Gambiarras do Biruta somente no nível20: componente de chassi + modificação de cada arma em uma confirmação.

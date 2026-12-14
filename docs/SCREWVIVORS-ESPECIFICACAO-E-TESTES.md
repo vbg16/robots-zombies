@@ -7348,7 +7348,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito com todos: rate. Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer ricochet em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Cada bala busca um alvo adicional após esgotar perfuração. Custo/limite: Tempo de recarga ×1,5. Não combina com disco. Efeitos diretos editáveis padrão: Multiplicador de recarga × 1.5. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Cada bala busca um alvo adicional após esgotar perfuração. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -7439,7 +7439,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito com todos: magnet. Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer xp em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Experiência por núcleo ×2. Custo/limite: Tempo de recarga ×1,5. Efeitos diretos editáveis padrão: Multiplicador de recarga × 1.5. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Experiência por núcleo ×2. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -7504,7 +7504,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito com todos: burn. Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer ignition em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Duração da queimadura ×3. Custo/limite: Tempo de recarga ×1,5. Efeitos diretos editáveis padrão: Multiplicador de recarga × 1.5. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Duração da queimadura ×3. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -7517,7 +7517,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito com todos: burn. Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer afterburn em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Dano da queimadura ×3. Custo/limite: Cadência ÷1,5. Efeitos diretos editáveis padrão: Intervalo de disparo × 1.5. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Dano da queimadura ×3. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -7556,7 +7556,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito com todos: freeze. Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer knock em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Empurra uma distância curta; chefes recebem um quarto do empurrão. Custo/limite: Cadência ÷1,5. Efeitos diretos editáveis padrão: Intervalo de disparo × 1.5. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Empurra uma distância curta; chefes recebem um quarto do empurrão. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -7608,7 +7608,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito com todos: shock. Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer stun em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Descargas param movimento por 1 s; chefe por um quarto de segundo. Custo/limite: Cadência ÷1,5. Não cancela ataques. Efeitos diretos editáveis padrão: Intervalo de disparo × 1.5. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Descargas param movimento por 1 s; chefe por um quarto de segundo. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -7738,7 +7738,7 @@ Testes naturais usam o protocolo da meta; testes de dano podem usar alvo imóvel
 - **Comando/procedimento:** node tests/build-mechanics.cjs; node tests/balance-panel.cjs; fixture por ID.
 - **Preparação:** Reset PROT/Metralhadora; adquirir legalmente a cadeia de pré-requisito vazia (raiz). Fotografar estado imediatamente antes do módulo.
 - **Entradas e passos:** Oferecer drones em fixture legal, inspecionar e confirmar uma vez; tentar duplicar e executar seu gatilho real.
-- **Resultado esperado:** Acrescenta um drone; máximo3. Cada drone causa25% do dano direto a cada0,8s, no alcance320px. Custo/limite: Tempo de recarga ×1,15. Efeitos diretos editáveis padrão: Multiplicador de recarga × 1.15. Conferir fórmula completa e interações da tabela específica deste módulo.
+- **Resultado esperado:** Acrescenta um drone; máximo3. Cada drone causa25% do dano direto a cada0,8s, no alcance320px. Conferir fórmula completa e interações da tabela específica deste módulo.
 - **Tolerância:** Inteiros/IDs/estados exatos; reais: erro absoluto ≤1e-6 ou relativo ≤1e-9, salvo tolerância explícita.
 - **Bordas:** Pai ausente, já adquirido, pausa, reset, escudo e fonte proibida quando aplicáveis.
 - **Falha:** P1.
@@ -9465,3 +9465,123 @@ Há482casos identificados nesta edição. Quantidade de texto/casos não prova c
 ### Auditoria de encerramento
 
 Quando todos os critérios obrigatórios da meta forem comprovados na mesma revisão: gerar termo de conclusão com hash, dados, defeitos residuais e plataformas medidas; publicar pacote verificado; enviar o relatório autorizado; marcar a meta como concluída e encerrar a expansão automática. Até lá, manter EM DESENVOLVIMENTO. Publicação pública continua sendo um ato separado com aprovação prevista no contrato.
+
+### QA-MOD-emberSpread — FRENTE DE BRASAS
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar burn, ignition, afterburn.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Quando um inimigo em chamas morre, até dois alvos próximos recebem metade da queimadura por 2 s. O fogo transferido não se espalha.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-siegeMount — FIXAÇÃO DE CERCO
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar armor, regen, extra.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Após 0,6 s parado, cada cartucho lança um projétil extra. Movimento ou impulso desarma o bônus. Velocidade de movimento −20%.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-fieldScavenge — COLETA EM MARCHA
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar magnet, xp, speed.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Coletar XP em movimento devolve 1 cartucho a uma arma fora de recarga com espaço no carregador. Intervalo global de 1,25 s.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-rapidCycle — MECANISMO DE CICLO CURTO
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar magnet, repair, killAmmo.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Tempo de recarga ×0,68. Favorece efeitos que ativam ao recarregar ou gastar o último cartucho. Capacidade do carregador ×0,65.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-targetRelay — TELEMETRIA DE APOIO
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar drones, droneArc, sensorLock.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Drones causam +35% de dano. O sensor destaca alvos para o tiro manual.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-reinforcedReserve — RESERVA BLINDADA
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar reserveBank, cleanCircuit, armor.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Integridade atual e máxima ×1,18. Armadura +1.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-heavyBore — CALIBRE DE RUPTURA
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar damage, bossHunter, finisher.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Dano ×1,25 e velocidade de projétil ×1,5.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-cryoBurst — ESTILHAÇO GLACIAL
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar freeze, pierce, coldReload.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Tiros que eliminam um alvo resfriado causam uma explosão que resfria inimigos próximos por 1,5 s.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-rotorCoil — BOBINA ORBITAL
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar rotors, rotorReach, rotorDrive.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Dano dos rotores ×1,35 e duração de cada volta ×0,85.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-blastCascade — CÂMARA DE FRAGMENTAÇÃO
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar blast, blastRadius, retaliation.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Tamanho dos projéteis ×1,35. Dano direto ×1,2.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-conductiveFeed — ALIMENTAÇÃO CONDUTIVA
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar shock, stun, conductivity.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Descargas causam +25% de dano.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-reagentPressure — PRESSÃO DE REAGENTE
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar corrosion, corrosionFuse, corrosionCatalyst.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Dano das cargas corrosivas ×1,35.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-scanFocus — FOCO DE VARREDURA
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar sensor, sensorRange, sensorLock.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Intervalo do sensor ×0,8 e dano do sensor ×1,3.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-lightFrame — ESTRUTURA ALIVIADA
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar dash, speed, grace.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Velocidade de movimento ×1,15 e alcance de coleta ×1,25.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.
+
+### QA-MOD-sustainedFire — CICLO DE ALIMENTAÇÃO
+
+- **Preparação** Reiniciar com PROT e Metralhadora. Instalar rate, range, extra.
+- **Passos** Tentar oferecer antes de cumprir todos os requisitos. Completar os requisitos, confirmar uma vez e executar o gatilho.
+- **Resultado esperado** Capacidade do carregador ×1,25 e tempo de recarga ×0,85.
+- **Bordas** Último requisito ausente, módulo já instalado, reset da incursão e segundo armamento.
+- **Verificação** node tests/power-tree.cjs e ensaio por ID no editor de desenvolvimento.

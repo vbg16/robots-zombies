@@ -720,8 +720,8 @@ function renderCompendium(){
   const section=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('div');section.className='manual-group';summary.textContent=title+' · '+items.length;list.className='manual-list';
   for(const item of items){
    const card=document.createElement('article'),name=document.createElement('h3'),benefit=document.createElement('p'),cost=document.createElement('p'),requirement=document.createElement('p');card.setAttribute('data-module',item.id);name.textContent=item.name;benefit.textContent='VANTAGEM: '+item.benefit;cost.textContent='CUSTO: '+(item.cost||'Sem penalidade.');cost.className='manual-cost';
-   requirement.textContent=kind==='skill'?(item.parent?'REQUISITO: '+SKILLS.find(s=>s.id===item.parent).name:'RAIZ · Disponível sem outro módulo.'):(kind==='relic'?'OFERTA: baú de chefe coletado na arena; só nesta partida.':kind==='blessing'?'OFERTA: níveis 3, 6 e 9; três opções aleatórias.':kind==='specialization'?'OFERTA: nível 20; combinada com as modificações das armas, numa única gambiarra.':'OFERTA: após derrotar um chefe; pode recusar.');
-   const configured=runBalance?.find(s=>s.id===item.id);if(kind==='skill'&&configured?.prerequisites.length)requirement.textContent='REQUISITOS: '+configured.prerequisites.map(id=>SKILLS.find(s=>s.id===id)?.name||id).join(' + ');if(item.id==='ricochet')requirement.textContent+=' Não altera projéteis de retorno; exige ao menos uma arma sem retorno.';card.append(name,benefit,cost,requirement);list.append(card);
+   requirement.textContent=kind==='skill'?(item.parent?'REQUISITO: '+(SKILLS.find(s=>s.id===item.parent)?.name||item.parent):'RAIZ · Disponível sem outro módulo.'):(kind==='relic'?'OFERTA: baú de chefe coletado na arena; só nesta partida.':kind==='blessing'?'OFERTA: níveis 3, 6 e 9; três opções aleatórias.':kind==='specialization'?'OFERTA: nível 20; combinada com as modificações das armas, numa única gambiarra.':'OFERTA: após derrotar um chefe; pode recusar.');
+   const requirements=item.requirements;if(kind==='skill'&&requirements?.length>1)requirement.textContent='REQUISITOS: '+requirements.map(id=>SKILLS.find(s=>s.id===id)?.name||id).join(' + ');if(item.id==='ricochet')requirement.textContent+=' Não altera projéteis de retorno; exige ao menos uma arma sem retorno.';card.append(name,benefit,cost,requirement);list.append(card);
   }
   section.append(summary,list);container.append(section);
  };
@@ -737,7 +737,11 @@ const excludedKillSources=new Map([
  ['reloadPiston','Pistão de Retorno'],['integrityPulse','Pulso de Integridade']
 ]);
 const killRewardNote=' Não contam abates por '+[...excludedKillSources.values()].join(', ')+'.';
-// Each root unlocks three related, combinable children. All nodes are unique per run.
+// Roots open related upgrades. Advanced modules require a combination of installed upgrades.
+function advancedModule(id,name,requirements,benefit,cost,apply){
+ const skill=moduleSkill(id,name,requirements[0],benefit,cost,apply);
+ return {...skill,advanced:true,requirements,icon:requirements[0],available:()=>normalSkillAvailable(id,skill.parent,requirements)};
+}
 const SKILLS=[
  moduleSkill('reserveBank','BANCO DE RESERVA',null,'Proteção consumível separada: começa em 20, máximo 40. Converte 50% do excesso de cura. Dano que excede a reserva atinge a integridade.','Recarga das armas ×1,10.',()=>{player.reserveBank={value:20,max:40};player.reloadMult*=1.1;}),
  moduleSkill('shieldDrive','PONTE DE POTÊNCIA','reserveBank','Dano dos cartuchos ×1,20 enquanto o Escudo Capacitivo estiver pronto.','Exige Banco e Escudo Capacitivo. Reserva sozinha não mantém o bônus.',()=>{player.skills.shieldDrive=1;}),
@@ -761,27 +765,27 @@ const SKILLS=[
  moduleSkill('crit','QUINTO IMPACTO','damage','Cada quinto disparo causa dano ×3.','Capacidade do carregador ÷1,25 (mínimo 1).',()=>{player.skills.crit=1;player.magazineMult/=1.25;player.ammo=Math.min(player.ammo,magazineSize());}),
  moduleSkill('rate','OVERDRIVE',null,'Cadência ×3.','',()=>{player.rateStacks++;player.rate/=3;}),
  moduleSkill('extra','CÂMARA DUPLA','rate','Projéteis por disparo ×2.','Dispersão ×1,5 e alcance ÷1,5.',()=>{player.projectileMult*=2;player.spreadMult*=1.5;player.projectileLife/=1.5;}),
- moduleSkill('ricochet','MUNIÇÃO RICOCHETE','rate','Cada bala busca um alvo adicional após esgotar perfuração.','Tempo de recarga ×1,5. Não combina com disco.',()=>{player.skills.ricochet=1;player.reloadMult*=1.5;}),
+ moduleSkill('ricochet','MUNIÇÃO RICOCHETE','rate','Cada bala busca um alvo adicional após esgotar perfuração.','Não combina com disco.',()=>{player.skills.ricochet=1;}),
  moduleSkill('range','PROPULSÃO BALÍSTICA','rate','Alcance dos projéteis ×3.','Tamanho das balas ÷1,25.',()=>{player.projectileLife*=3;player.projectileSize/=1.25;}),
  moduleSkill('armor','BLINDAGEM REFORÇADA',null,'Reduz 2 de dano por golpe; mínimo recebido 1.','Velocidade de movimento dividida por 1,25.',()=>{player.skills.armor=1;player.armor+=2;player.speed/=1.25;}),
  moduleSkill('titan','CHASSI TITÂNICO','armor','Vida máxima e atual ×3. Com Blindagem Reforçada, converte3% da vida máxima em dano por projétil, limitado a75% do dano direto.','Velocidade ÷1,5 e tempo de recarga ×1,5.',()=>{player.maxHp*=3;player.hp*=3;player.speed/=1.5;player.reloadMult*=1.5;}),
  moduleSkill('salvage','BATERIA DE SUCATA','armor','A cada 20 zumbis mortos, recupera uma bateria (20 de vida).'+killRewardNote,'Alcance de coleta ÷1,25. Não ultrapassa a vida máxima.',()=>{player.skills.salvage=1;player.killCounter=0;player.magnet/=1.25;}),
  moduleSkill('regen','OFICINA ESTACIONÁRIA','armor','Após 3 s parado, recupera 2 de vida por segundo.','Dano das balas ÷1,25. Mover interrompe o reparo.',()=>{player.skills.regen=1;player.damage/=1.25;}),
  moduleSkill('magnet','CAMPO MAGNÉTICO',null,'Alcance de coleta ×3.','',()=>{player.magnet*=3;}),
- moduleSkill('xp','PROCESSADOR DE EXPERIÊNCIA','magnet','Experiência por núcleo ×2.','Tempo de recarga ×1,5.',()=>{player.skills.xp=1;player.reloadMult*=1.5;}),
+ moduleSkill('xp','PROCESSADOR DE EXPERIÊNCIA','magnet','Experiência por núcleo ×2.','',()=>{player.skills.xp=1;}),
  moduleSkill('repair','MANUTENÇÃO NA RECARGA','magnet','Recargas recuperam até5 de vida proporcionalmente à munição reposta.','Tempo de recarga ×1,25. Só funciona após gastar munição.',()=>{player.skills.repair=1;player.reloadMult*=1.25;}),
  moduleSkill('killAmmo','DEPÓSITO AMPLIADO','magnet','Capacidade do carregador ×3; a cada 10 mortes, devolve uma munição. Não repõe munição ao instalar.'+killRewardNote,'',()=>{player.skills.killAmmo=1;player.magazineMult*=3;player.ammoKills=0;}),
  moduleSkill('burn','MUNIÇÃO INCENDIÁRIA',null,'Impactos queimam por 3 s: metade do dano da bala por segundo. Em armas incendiárias, a queimadura ganha mais25%.','Alcance dos projéteis ÷1,25.',()=>{player.skills.burn=1;player.projectileLife/=1.25;}),
  moduleSkill('thermal','CHOQUE TÉRMICO','burn','Queimadura causa dano ×3 enquanto o alvo está resfriado.','Dano direto das balas ÷1,5. Exige resfriar o alvo.',()=>{player.skills.thermal=1;player.damage/=1.5;}),
- moduleSkill('ignition','FORNALHA','burn','Duração da queimadura ×3.','Tempo de recarga ×1,5.',()=>{player.skills.ignition=1;player.reloadMult*=1.5;}),
- moduleSkill('afterburn','COMBUSTÃO CONCENTRADA','burn','Dano da queimadura ×3.','Cadência ÷1,5.',()=>{player.skills.afterburn=1;player.rate*=1.5;}),
+ moduleSkill('ignition','FORNALHA','burn','Duração da queimadura ×3.','',()=>{player.skills.ignition=1;}),
+ moduleSkill('afterburn','COMBUSTÃO CONCENTRADA','burn','Dano da queimadura ×3.','',()=>{player.skills.afterburn=1;}),
  moduleSkill('freeze','NÚCLEO CRIOGÊNICO',null,'Impactos deixam o movimento inimigo ÷2 por 2 s; em armas criogênicas, dura3 s.','Velocidade dos projéteis ÷1,25.',()=>{player.skills.freeze=1;player.projectileSpeed/=1.25;}),
  moduleSkill('pierce','PERFURAÇÃO','freeze','Projéteis atravessam dois alvos adicionais.','',()=>{player.skills.pierce=1;}),
- moduleSkill('knock','IMPACTO CINÉTICO','freeze','Empurra uma distância curta; chefes recebem um quarto do empurrão.','Cadência ÷1,5.',()=>{player.skills.knock=1;player.rate*=1.5;}),
+ moduleSkill('knock','IMPACTO CINÉTICO','freeze','Empurra uma distância curta; chefes recebem um quarto do empurrão.','',()=>{player.skills.knock=1;}),
  moduleSkill('coldReload','RECARGA GLACIAL','freeze','Ao terminar uma recarga, resfria alvos em uma área média por 4 s.','Tempo de recarga ×1,5.',()=>{player.skills.coldReload=1;player.reloadMult*=1.5;}),
  moduleSkill('shock','DESCARGA',null,'Impactos atingem outro alvo com metade do dano; perfuração amplia para três. Em armas elétricas, soma os alvos e aumenta o dano elétrico em25%.','Dano direto das balas ÷1,5.',()=>{player.skills.shock=1;player.damage/=1.5;}),
  moduleSkill('conductivity','CONDUTIVIDADE','shock','Alcance elétrico ×3.','Alcance dos projéteis ÷1,5.',()=>{player.skills.conductivity=1;player.projectileLife/=1.5;}),
- moduleSkill('stun','CURTO-CIRCUITO','shock','Descargas param movimento por 1 s; chefe por um quarto de segundo.','Cadência ÷1,5. Não cancela ataques.',()=>{player.skills.stun=1;player.rate*=1.5;}),
+ moduleSkill('stun','CURTO-CIRCUITO','shock','Descargas param movimento por 1 s; chefe por um quarto de segundo.','Não cancela ataques.',()=>{player.skills.stun=1;}),
  moduleSkill('shield','ESCUDO CAPACITIVO','shock','Absorve um impacto e recarrega em 120 s de combate.','Velocidade de movimento ÷1,5.',()=>{player.skills.shield=1;player.shieldReady=true;player.speed/=1.5;}),
  moduleSkill('dash','PROPULSOR AUXILIAR',null,'ESPAÇO: avanço de 0,15 s com velocidade ×3. Recarga 4 s.','Não concede invulnerabilidade.',()=>{player.skills.dash=1;}),
  moduleSkill('speed','PERNAS HIDRÁULICAS','dash','Velocidade de movimento ×2.','Vida máxima e atual ÷1,5; mínimo 1.',()=>{player.speed*=2;player.maxHp=Math.max(1,player.maxHp/1.5);player.hp=Math.max(1,player.hp/1.5);}),
@@ -792,10 +796,25 @@ const SKILLS=[
  moduleSkill('retaliation','PULSO DE RETALIAÇÃO','blast','Ao sobreviver a dano, cria uma explosão média com dano ×3. Recarga 120 s.','Vida máxima e atual ÷1,5; mínimo 1.',()=>{player.skills.retaliation=1;player.maxHp=Math.max(1,player.maxHp/1.5);player.hp=Math.max(1,player.hp/1.5);}),
  moduleSkill('overload','SOBRECARGA REATIVA','blast','Ao sobreviver a dano, ganha cadência ×3 por 6 s. Recarga 120 s de combate.','Tempo de recarga da arma ×1,5.',()=>{player.skills.overload=1;player.reloadMult*=1.5;})
 ,
- moduleSkill('drones','DRONE DE APOIO',null,'Acrescenta um drone; máximo3. Cada drone causa25% do dano direto a cada0,8s, no alcance320px.','Tempo de recarga ×1,15.',()=>{player.skills.drones=1;player.reloadMult*=1.15;}),
+ moduleSkill('drones','DRONE DE APOIO',null,'Acrescenta um drone; máximo3. Cada drone causa25% do dano direto a cada0,8s, no alcance320px.','',()=>{player.skills.drones=1;}),
  moduleSkill('dronePair','DUPLA DE APOIO','drones','Acrescenta um drone; máximo3 incluindo o drone do ENXA.','Dano direto ÷1,15.',()=>{player.skills.dronePair=1;player.damage/=1.15;}),
  moduleSkill('droneOverclock','ROTORES ACELERADOS','drones','Intervalo de ataque dos drones ×0,7; mínimo0,35s.','Alcance dos drones ÷1,15.',()=>{player.droneRateMult*=.7;player.droneRange/=1.15;}),
- moduleSkill('droneArc','ARCO DE APOIO','drones','Ataque do drone atinge um segundo alvo a até160px por metade do dano.','Dano dos drones ÷1,2.',()=>{player.skills.droneArc=1;player.droneDamageMult/=1.2;})
+ moduleSkill('droneArc','ARCO DE APOIO','drones','Ataque do drone atinge um segundo alvo a até160px por metade do dano.','Dano dos drones ÷1,2.',()=>{player.skills.droneArc=1;player.droneDamageMult/=1.2;}),
+ advancedModule("emberSpread","FRENTE DE BRASAS",["burn","ignition","afterburn"],"Quando um inimigo em chamas morre, até dois alvos próximos recebem metade da queimadura por 2 s. O fogo transferido não se espalha.","",()=>{player.skills.emberSpread=1;}),
+ advancedModule("siegeMount","FIXAÇÃO DE CERCO",["armor","regen","extra"],"Após 0,6 s parado, cada cartucho lança um projétil extra. Movimento ou impulso desarma o bônus.","Velocidade de movimento −20%.",()=>{player.skills.siegeMount=1;player.speed*=.8;}),
+ advancedModule("fieldScavenge","COLETA EM MARCHA",["magnet","xp","speed"],"Coletar XP em movimento devolve 1 cartucho a uma arma fora de recarga com espaço no carregador. Intervalo global de 1,25 s.","",()=>{player.skills.fieldScavenge=1;player.fieldScavengeReady=0;}),
+ advancedModule("rapidCycle","MECANISMO DE CICLO CURTO",["magnet","repair","killAmmo"],"Tempo de recarga ×0,68. Favorece efeitos que ativam ao recarregar ou gastar o último cartucho.","Capacidade do carregador ×0,65.",()=>{player.reloadMult*=.68;player.magazineMult*=.65;}),
+ advancedModule("targetRelay","TELEMETRIA DE APOIO",["drones","droneArc","sensorLock"],"Drones causam +35% de dano. O sensor destaca alvos para o tiro manual.","",()=>{player.droneDamageMult*=1.35;}),
+ advancedModule("reinforcedReserve","RESERVA BLINDADA",["reserveBank","cleanCircuit","armor"],"Integridade atual e máxima ×1,18. Armadura +1.","",()=>{player.maxHp*=1.18;player.hp*=1.18;player.armor+=1;}),
+ advancedModule("heavyBore","CALIBRE DE RUPTURA",["damage","bossHunter","finisher"],"Dano ×1,25 e velocidade de projétil ×1,5.","",()=>{player.damage*=1.25;player.projectileSpeed*=1.5;}),
+ advancedModule("cryoBurst","ESTILHAÇO GLACIAL",["freeze","pierce","coldReload"],"Tiros que eliminam um alvo resfriado causam uma explosão que resfria inimigos próximos por 1,5 s.","",()=>{player.skills.cryoBurst=1;}),
+ advancedModule("rotorCoil","BOBINA ORBITAL",["rotors","rotorReach","rotorDrive"],"Dano dos rotores ×1,35 e duração de cada volta ×0,85.","",()=>{player.rotorDamageMult*=1.35;player.rotorPeriodMult*=.85;}),
+ advancedModule("blastCascade","CÂMARA DE FRAGMENTAÇÃO",["blast","blastRadius","retaliation"],"Tamanho dos projéteis ×1,35. Dano direto ×1,2.","",()=>{player.projectileSize*=1.35;player.damage*=1.2;}),
+ advancedModule("conductiveFeed","ALIMENTAÇÃO CONDUTIVA",["shock","stun","conductivity"],"Descargas causam +25% de dano.","",()=>{player.skills.conductiveFeed=1;}),
+ advancedModule("reagentPressure","PRESSÃO DE REAGENTE",["corrosion","corrosionFuse","corrosionCatalyst"],"Dano das cargas corrosivas ×1,35.","",()=>{player.corrosionDamageMult*=1.35;}),
+ advancedModule("scanFocus","FOCO DE VARREDURA",["sensor","sensorRange","sensorLock"],"Intervalo do sensor ×0,8 e dano do sensor ×1,3.","",()=>{player.sensorIntervalMult*=.8;player.sensorDamageMult*=1.3;}),
+ advancedModule("lightFrame","ESTRUTURA ALIVIADA",["dash","speed","grace"],"Velocidade de movimento ×1,15 e alcance de coleta ×1,25.","",()=>{player.speed*=1.15;player.magnet*=1.25;}),
+ advancedModule("sustainedFire","CICLO DE ALIMENTAÇÃO",["rate","range","extra"],"Capacidade do carregador ×1,25 e tempo de recarga ×0,85.","",()=>{player.magazineMult*=1.25;player.reloadMult*=.85;})
 ];
 
 const BASE_NORMAL=SKILLS.map(s=>({...s})),BASE_BLESSINGS=GAMBARRAS,BASE_EXPERIMENTS=BOSS_EXPERIMENTS,BASE_SPECIALIZATIONS=SPECIALIZATIONS;
@@ -809,10 +828,10 @@ function applyRunBalance(id,callback){
  }
  for(const slot of weaponSlots)slot.ammo=Math.min(slot.ammo,magazineSize(slot));return result;
 }
-function normalSkillAvailable(id,parent){const config=runBalance?.find(s=>s.id===id),fallback=id==='shieldDrive'?['reserveBank','shield']:id==='pulseRecovery'?['reserveBank','sensor']:(parent?[parent]:[]);return !player.acquired.has(id)&&(!runBalance||!!config&&config.enabled!==false&&level>=config.unlockLevel)&&((config?.prerequisites)||fallback).every(p=>player.acquired.has(p))&&(id!=='ricochet'||weaponSlots.some(slot=>!slot.weapon.returning));}
+function normalSkillAvailable(id,parent,requirements=null){const config=runBalance?.find(s=>s.id===id),fallback=id==='shieldDrive'?['reserveBank','shield']:id==='pulseRecovery'?['reserveBank','sensor']:(parent?[parent]:[]);return !player.acquired.has(id)&&(!runBalance||!!config&&config.enabled!==false&&level>=config.unlockLevel)&&(config?.prerequisites||requirements||fallback).every(p=>player.acquired.has(p))&&(id!=='ricochet'||weaponSlots.some(slot=>!slot.weapon.returning));}
 function configureRunBalance(){
  if(!window.ScrewBalance)return;runBalance=window.ScrewBalance.snapshot();const current=new Map(runBalance.filter(s=>s.enabled!==false).map(s=>[s.id,s]));
- const decorate=(base)=>{const item=current.get(base.id);if(!item)return null;const text=window.ScrewBalance.describe(item,base);return {...base,...text,name:item.name,parent:item.prerequisites[0]||null,describe:()=>text.benefit+' '+text.cost};};
+ const decorate=(base)=>{const item=current.get(base.id);if(!item)return null;const text=window.ScrewBalance.describe(item,base);return {...base,...text,name:item.name,parent:base.requirements?.[0]||item.prerequisites[0]||null,requirements:item.prerequisites,describe:()=>text.benefit+' '+text.cost};};
  const normals=BASE_NORMAL.map(decorate).filter(Boolean);for(const item of current.values())if(item.type==='Normal'&&!BASE_NORMAL.some(s=>s.id===item.id)){const text=window.ScrewBalance.describe(item,null);normals.push({...moduleSkill(item.id,item.name,item.prerequisites[0]||null,text.benefit,text.cost,()=>{}),icon:'magnet'});}
  SKILLS.splice(0,SKILLS.length,...normals);GAMBARRAS=BASE_BLESSINGS.map(decorate).filter(Boolean);BOSS_EXPERIMENTS=BASE_EXPERIMENTS.map(decorate).filter(Boolean);SPECIALIZATIONS=Object.fromEntries(Object.entries(BASE_SPECIALIZATIONS).map(([robot,items])=>[robot,items.map(decorate).filter(Boolean)]));
 }
@@ -864,14 +883,17 @@ function previewSkill(id,version){
  if(!['upgrade','reward'].includes(state)||version!==offerVersion)return false;const skill=offeredSkills.find(s=>s.id===id);if(!skill)return false;previewedSkill=id;
  for(const button of el('module-options').children)button.setAttribute('aria-pressed',String(button['skillId']===id));
  const panel=el('module-detail');panel.replaceChildren();const copy=document.createElement('div'),title=document.createElement('h3'),benefit=document.createElement('p'),cost=document.createElement('p');copy.className='module-copy';title.textContent=skill.name;benefit.className='module-benefit';benefit.textContent=skill.benefit;cost.className='module-cost';cost.textContent='CUSTO: '+(skill.cost||'Sem penalidade.');copy.append(title,benefit,cost);
- const root=skill.parent?SKILLS.find(s=>s.id===skill.parent):skill,evolutions=document.createElement('div'),heading=document.createElement('h4');evolutions.className='module-evolutions';heading.textContent='ÁRVORE / '+skillTreeInfo(skill).name;evolutions.append(heading);
- for(const node of [root,...SKILLS.filter(s=>s.parent===root.id)]){const branch=document.createElement('div'),icon=document.createElement('img'),name=document.createElement('strong'),note=document.createElement('span');branch.className='module-branch';icon.src='assets/skills/'+node.id+'.svg';icon.alt='';icon.width=36;icon.height=36;name.textContent=node.name;note.textContent=(player.acquired.has(node.id)?'INSTALADO':node.id===skill.id?'EM ANÁLISE':node.parent?'EVOLUÇÃO · REQUER '+root.name:'RAIZ')+' · '+node.benefit+(node.cost?' Custo: '+node.cost:'');branch.append(icon,name,note);evolutions.append(branch);}
+ const root=SKILLS.find(s=>s.id===skill.parent)||skill,evolutions=document.createElement('div'),heading=document.createElement('h4');evolutions.className='module-evolutions';heading.textContent='ÁRVORE / '+skillTreeInfo(skill).name;evolutions.append(heading);
+ for(const node of [root,...SKILLS.filter(s=>s.parent===root.id)]){const branch=document.createElement('div'),icon=document.createElement('img'),name=document.createElement('strong'),note=document.createElement('span');branch.className='module-branch';icon.src='assets/skills/'+(node.icon||node.id)+'.svg';icon.alt='';icon.width=36;icon.height=36;name.textContent=node.name;note.textContent=(player.acquired.has(node.id)?'INSTALADO':node.id===skill.id?'EM ANÁLISE':node.parent?((node.advanced?'MÓDULO AVANÇADO · REQUER ':'EVOLUÇÃO · REQUER ')+(node.requirements||[node.parent]).map(id=>SKILLS.find(s=>s.id===id)?.name||id).join(' + ')):'RAIZ')+' · '+node.benefit+(node.cost?' Custo: '+node.cost:'');branch.append(icon,name,note);evolutions.append(branch);}
  panel.append(copy,evolutions);el('confirm-upgrade').textContent='INSTALAR '+skill.name+' [ENTER]';el('confirm-upgrade').onclick=()=>chooseSkill(id,version);return true;
 }
 function upgrade(source='level',excluded=[]){
  if(source==='level'&&!excluded.length)rerollsRemaining=1;
  offerSource=source;state=source==='boss'?'reward':'upgrade';clearInput();show(source==='boss'?'ESPÓLIO DE '+(boss?.name||'CHEFE'):'OFICINA DE CAMPO',source==='boss'?'Analise o módulo de recompensa antes de instalar.':'Selecione para analisar. Veja vantagem, custo e evoluções. Confirme para instalar. 1–3 seleciona · ENTER instala.','');
  const candidates=availableSkills().filter(s=>!excluded.includes(s.id));for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+ // Keep a completed route visible among the three choices.
+ const advanced=candidates.findIndex(skill=>skill.advanced);
+ if(advanced>2)candidates.splice(2,0,candidates.splice(advanced,1)[0]);
  offeredSkills=candidates.slice(0,3);const version=++offerVersion;el('module-workbench').hidden=!offeredSkills.length;el('module-options').replaceChildren();previewedSkill=null;
  for(const [index,skill] of offeredSkills.entries()){const button=document.createElement('button'),icon=document.createElement('img'),name=document.createElement('strong'),key=document.createElement('small');button.className='module-option';button.skillId=skill.id;button.setAttribute('data-skill',skill.id);button.setAttribute('aria-pressed','false');icon.src='assets/skills/'+(skill.icon||skill.id)+'.svg';icon.alt='';icon.width=56;icon.height=56;name.textContent=skill.name;key.textContent='['+(index+1)+'] ANALISAR';button.append(icon,name,key);button.onclick=()=>previewSkill(skill.id,version);el('module-options').append(button);}
  if(offeredSkills.length)previewSkill(offeredSkills[0].id,version);
@@ -1204,6 +1226,17 @@ function damageEnemy(z,damage,source='direct',origin=null){
   if(z!==boss)releaseCorrosion(z);effects.push({x:z.x,y:z.y,r:z.r+16,life:.3,max:.3,color:'#78978b'});
   if(z===boss){sound('bossDefeat');bossDefeated=true;bossKills++;if(z.id==='scrapper')policeUnlocked=true;bossReward=true;bossChests.push({id:bossKills,bossId:z.id,bossName:z.name,x:z.x,y:z.y});awardBossPart(z.id==='prism'?'coil':z.id);for(const minion of enemies)if(minion.minionOwner===z.id)minion.hp=0;enemies=enemies.filter(minion=>minion.minionOwner!==z.id);hostile=[];hazards=[];effects.push({x:z.x,y:z.y,r:100,life:.6,max:.6,color:'#ffd27c'});releaseCorrosion(z);}
   else{
+   if(player.skills.emberSpread&&z.burnDps>0&&(z.burnTime>0||source==='burn')&&!z.transferredBurn){
+    for(const target of nearestTargets(z.x,z.y,105,2,z)){
+     if(target.shieldHp>0||target.burnDps>=z.burnDps*.5)continue;
+     target.burnDps=z.burnDps*.5;target.burnTime=2;target.burnOrigin=z.burnOrigin;
+     target.transferredBurn=true;
+    }
+   }
+   if(source==='bullet'&&player.skills.cryoBurst&&z.slowTime>0){
+    for(const target of nearestTargets(z.x,z.y,85,5,z))if(!(target.shieldHp>0))target.slowTime=Math.max(target.slowTime||0,1.5);
+    effects.push({x:z.x,y:z.y,r:85,life:.25,max:.25,color:'#92dcff'});
+   }
    if(source==='burn'&&player.specialization==='heatRecovery'&&player.specializationCooldown<=0){healPlayer(1);player.specializationCooldown=2;}if(source==='drone'&&player.specialization==='droneSalvage'&&player.specializationCooldown<=0){healPlayer(1);player.specializationCooldown=1.5;}sound("kill");kills++;gems.push({x:z.x,y:z.y});scrap.push({x:z.x,y:z.y,value:1,life:60});if(kills%REPAIR_CELL.everyKills===0)scrap.push({x:z.x,y:z.y,value:0,repair:REPAIR_CELL.healing,life:60});if(scrap.length>250)scrap=scrap.slice(-250);
    if(state==='playing'&&!excludedKillSources.has(source)){if(player.skills.salvage&&++player.killCounter>=20){player.killCounter=0;healPlayer(20);toast('SUCATA: +1 BATERIA');}if(player.skills.killAmmo&&++player.ammoKills>=10){player.ammoKills=0;recoverWeaponAmmo(sourceWeapon(origin),1,'killAmmo');}}
    if(source==='bullet'&&z.slowTime>0&&player.skills.freeze&&player.skills.finisher)explodeAt(z.x,z.y,(origin?.directDamage??player.damage)*.5,70,z,origin);
@@ -1214,11 +1247,11 @@ function shockAt(z,damage,intrinsic=0,origin=null){
  const count=intrinsic+(player.skills.shock?(player.skills.pierce?3:1):0)+(player.specialization==='extraFork'?1:0);
  if(count<=0)return;
  const near=nearestTargets(z.x,z.y,135*(player.skills.conductivity?3:1),count,z);
- for(const t of near){const before=t.hp,shielded=t.enemyType==='shieldPolice'&&t.shieldHp>0;effects.push({x:z.x,y:z.y,x2:t.x,y2:t.y,life:.16,max:.16,color:'#8ceeff'});damageEnemy(t,damage*.5*(runRobot.id==='volt'?1.35:1)*(intrinsic&&player.skills.shock?1.25:1)*(player.relicShockMult||1),'electric',origin);if(t.hp<before&&player.specialization==='chargeRecovery'){player.electricHits++;if(player.electricHits>=6&&player.specializationCooldown<=0){player.electricHits=0;recoverWeaponAmmo(sourceWeapon(origin),1,'chargeRecovery');player.specializationCooldown=.25;}}const stun=(player.skills.stun?(t===boss?.25:1):0)+(player.specialization==='groundPulse'?(t===boss?.1:.35):0);if(!shielded&&stun&&t.hp>0)t.stunTime=Math.max(t.stunTime||0,stun);}
+ for(const t of near){const before=t.hp,shielded=t.enemyType==='shieldPolice'&&t.shieldHp>0;effects.push({x:z.x,y:z.y,x2:t.x,y2:t.y,life:.16,max:.16,color:'#8ceeff'});damageEnemy(t,damage*.5*(runRobot.id==='volt'?1.35:1)*(intrinsic&&player.skills.shock?1.25:1)*(player.relicShockMult||1)*(player.skills.conductiveFeed?1.25:1),'electric',origin);if(t.hp<before&&player.specialization==='chargeRecovery'){player.electricHits++;if(player.electricHits>=6&&player.specializationCooldown<=0){player.electricHits=0;recoverWeaponAmmo(sourceWeapon(origin),1,'chargeRecovery');player.specializationCooldown=.25;}}const stun=(player.skills.stun?(t===boss?.25:1):0)+(player.specialization==='groundPulse'?(t===boss?.1:.35):0);if(!shielded&&stun&&t.hp>0)t.stunTime=Math.max(t.stunTime||0,stun);}
 }
 function applyElementalStatus(z,b){
  if(z.hp<=0)return;const w=b.weapon||runWeapon,traits=b.weapon?(b.evolutionTraits||{}):(player.weaponEvolution?.traits||{});
- if(player.skills.burn||w.burn){z.burnTime=(player.skills.ignition?9:3)*(player.specialization==='furnaceDuration'?1.5:1);const dps=b.damage*.5*(traits.burnMult||1)*(player.skills.afterburn?3:1)*(runRobot.id==='forge'?1.35:1)*(player.skills.burn&&w.burn?1.25:1)*(player.relicBurnMult||1);if(weaponSlots.length>1&&dps>=(z.burnDps||0))z.burnOrigin=weaponSource(b);z.burnDps=Math.max(z.burnDps||0,dps);z.burnAccum=z.burnAccum||0;}
+ if(player.skills.burn||w.burn){z.burnTime=(player.skills.ignition?9:3)*(player.specialization==='furnaceDuration'?1.5:1);const dps=b.damage*.5*(traits.burnMult||1)*(player.skills.afterburn?3:1)*(runRobot.id==='forge'?1.35:1)*(player.skills.burn&&w.burn?1.25:1)*(player.relicBurnMult||1);if(dps>=(z.burnDps||0))z.transferredBurn=false;if(weaponSlots.length>1&&dps>=(z.burnDps||0))z.burnOrigin=weaponSource(b);z.burnDps=Math.max(z.burnDps||0,dps);z.burnAccum=z.burnAccum||0;}
  if(player.skills.freeze||w.freeze)z.slowTime=Math.max(z.slowTime||0,((player.skills.freeze&&w.freeze?3:2)+(traits.coldBonus||0))*(player.relicColdMult||1));
 }
 function applyStatus(z,b){
@@ -1431,7 +1464,7 @@ function emitProjectiles(angle,slot=primaryWeaponState()){
  if(bullets.length>=400)return false;
  if(slot.reloadTime>0||slot.ammo<=0){if(slot.ammo<=0)startReload(slot);return false;}
  const rupture=player.relics.has('ruptureChamber')?globalThis.ScrewRuptureChamber.emit(slot.ruptureCharge??0,slot.ammo):null;if(rupture)slot.ruptureCharge=rupture.stored;
- const lastSpent=player.relics.has('integrityPulse')&&slot.ammo===1;const origin=weaponOrigin(slot,angle);const repairBoost=player.repairShotReady?1.5:1;player.repairShotReady=false;slot.ammo--;slot.shotCount++;const w=slot.weapon,count=Math.min(400,Math.max(1,Math.floor(w.pellets*slot.projectileMult))),spread=Math.max(w.spread,count>1?.16:0)*slot.spreadMult;
+ const lastSpent=player.relics.has('integrityPulse')&&slot.ammo===1;const origin=weaponOrigin(slot,angle);const repairBoost=player.repairShotReady?1.5:1;player.repairShotReady=false;slot.ammo--;slot.shotCount++;const w=slot.weapon,count=Math.min(400,Math.max(1,Math.floor(w.pellets*slot.projectileMult)+(player.skills.siegeMount&&player.stationary>=.6?1:0))),spread=Math.max(w.spread,count>1?.16:0)*slot.spreadMult;
  const matrixFeed=player.relics.has('rivetMatrix')?{budget:emittedShotDamage(slot)*(player.skills.crit&&slot.shotCount%5===0?3:1)*repairBoost*(rupture?.factor||1)*Math.min(count,400-bullets.length)*1.35,delivered:0}:null;
  for(let i=0;i<count&&bullets.length<400;i++){
   const a=angle+(count===1?0:(i/(count-1)-.5)*spread),crit=!!player.skills.crit&&slot.shotCount%5===0,speed=(w.speed||570)*slot.projectileSpeed,life=w.life*slot.projectileLife;
@@ -1630,7 +1663,12 @@ function tick(dt){
  for(const b of hostile){const ax=b.x,ay=b.y,brake=player.specialization==='magneticBrake'&&Math.hypot(b.x-player.x,b.y-player.y)<=90?.75:1;b.x+=b.vx*dt*brake;b.y+=b.vy*dt*brake;b.life-=dt;if(segmentDistance(player.x,player.y,ax,ay,b.x,b.y)<b.r+14){hurtPlayer(b.damage||12,b.x,b.y,b.source||'projectile');b.life=0;}}
  hostile=hostile.filter(b=>b.life>0);
  if(state==='playing'){
- for(const g of gems){const d=Math.hypot(g.x-player.x,g.y-player.y);if(d<player.magnet){g.x+=(player.x-g.x)*Math.min(1,dt*9);g.y+=(player.y-g.y)*Math.min(1,dt*9);}if(d<18){g.collected=true;sound("pickup");effects.push({x:player.x,y:player.y,r:24,life:.18,max:.18,color:'#3cc7f4'});xp+=player.skills.xp?2:1;}}
+ for(const g of gems){const d=Math.hypot(g.x-player.x,g.y-player.y);if(d<player.magnet){g.x+=(player.x-g.x)*Math.min(1,dt*9);g.y+=(player.y-g.y)*Math.min(1,dt*9);}if(d<18){g.collected=true;sound("pickup");effects.push({x:player.x,y:player.y,r:24,life:.18,max:.18,color:'#3cc7f4'});xp+=player.skills.xp?2:1;
+  if(moving&&player.skills.fieldScavenge&&clock>=player.fieldScavengeReady){
+   const slot=weaponSlots.find(slot=>slot.reloadTime===0&&slot.ammo<magazineSize(slot));
+   if(slot&&recoverWeaponAmmo(slot,1,'fieldScavenge'))player.fieldScavengeReady=clock+1.25;
+  }
+ }}
  gems=gems.filter(g=>!g.collected);
  let recoveredBolts=0;
  for(const piece of scrap){piece.life-=dt;const d=Math.hypot(piece.x-player.x,piece.y-player.y);if(d<player.magnet){piece.x+=(player.x-piece.x)*Math.min(1,dt*9);piece.y+=(player.y-piece.y)*Math.min(1,dt*9);}if(d<18){piece.collected=true;if(piece.repair)healPlayer(piece.repair);else recoveredBolts+=piece.value;effects.push({x:player.x,y:player.y,r:20,life:.2,max:.2,color:piece.repair?'#8ff0ab':'#ffd27c'});}}

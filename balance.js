@@ -1,7 +1,7 @@
 /* Original runtime balance catalog; snapshot once per run. */
 (function(root){
 'use strict';
-const CATALOG_REVISION=8;
+const CATALOG_REVISION=9;
 const fields={"hp":"Integridade atual","maxHp":"Integridade máxima","damage":"Dano direto","rate":"Intervalo de disparo","speed":"Velocidade de movimento","armor":"Armadura","magnet":"Alcance de coleta","magazineMult":"Multiplicador do carregador","reloadMult":"Multiplicador de recarga","projectileMult":"Multiplicador de projéteis","projectileSpeed":"Velocidade dos projéteis","projectileSize":"Tamanho dos projéteis","projectileLife":"Duração dos projéteis","spreadMult":"Dispersão","droneDamageMult":"Dano dos drones","droneRateMult":"Intervalo dos drones","droneRange":"Alcance dos drones","corrosionDamageMult":"Dano da corrosão","corrosionDelayMult":"Prazo da corrosão","sensorDamageMult":"Dano do sensor","sensorIntervalMult":"Intervalo do sensor","sensorRange":"Alcance do sensor","rotorDamageMult":"Dano dos rotores","rotorPeriodMult":"Duração da volta dos rotores","rotorRange":"Raio dos rotores"};
 const defaults=[
  {
@@ -1499,6 +1499,38 @@ for(const id of positiveWeaponIds){
 const retiredProgressionIds=new Set(defaults.filter(item=>item.type==='Gambiarra'||item.type==='Experimento').map(item=>item.id));
 for(let i=defaults.length-1;i>=0;i--)if(retiredProgressionIds.has(defaults[i].id))defaults.splice(i,1);
 for(const item of defaults)if(item.type==='Especialização'){item.type='Gambiarra';item.unlockLevel=20;item.group='Gambiarras do Biruta';item.notes+=' Escolha conjunta com uma modificação por arma equipada, somente no nível20.';}
+const removedRepeatedCosts={"afterburn":["Intervalo de disparo","Cadência ÷1,5.",""],"stun":["Intervalo de disparo","Cadência ÷1,5. Não cancela ataques.","Não cancela ataques."],"knock":["Intervalo de disparo","Cadência ÷1,5.",""],"xp":["Multiplicador de recarga","Tempo de recarga ×1,5.",""],"ricochet":["Multiplicador de recarga","Tempo de recarga ×1,5. Não combina com disco.","Não combina com disco."],"ignition":["Multiplicador de recarga","Tempo de recarga ×1,5.",""],"drones":["Multiplicador de recarga","Tempo de recarga ×1,15.",""]};
+const previousTreeDefaults=new Map();
+for(const item of defaults){
+ const change=removedRepeatedCosts[item.id];
+ if(!change)continue;
+ previousTreeDefaults.set(item.id,JSON.parse(JSON.stringify(item)));
+ const [attribute,oldCost,newCost]=change;
+ item.effects=item.effects.filter(effect=>effect.attribute!==attribute);
+ item.description=item.description.replace(oldCost,newCost).trim();
+}
+const advancedDefaults=[
+  {"id":"emberSpread","name":"FRENTE DE BRASAS","description":"Quando um inimigo em chamas morre, até dois alvos próximos recebem metade da queimadura por 2 s. O fogo transferido não se espalha.","prerequisites":["burn","ignition","afterburn"],"condition":"Quando um inimigo em chamas morre, até dois alvos próximos recebem metade da queimadura por 2 s. O fogo transferido não se espalha.","effects":[]},
+  {"id":"siegeMount","name":"FIXAÇÃO DE CERCO","description":"Após 0,6 s parado, cada cartucho lança um projétil extra. Movimento ou impulso desarma o bônus. Velocidade de movimento −20%.","prerequisites":["armor","regen","extra"],"condition":"Após 0,6 s parado, cada cartucho lança um projétil extra. Movimento ou impulso desarma o bônus.","effects":[{"id":"siegeMount-0","attribute":"Velocidade de movimento","operator":"×","value":0.8,"unit":""}]},
+  {"id":"fieldScavenge","name":"COLETA EM MARCHA","description":"Coletar XP em movimento devolve 1 cartucho a uma arma fora de recarga com espaço no carregador. Intervalo global de 1,25 s.","prerequisites":["magnet","xp","speed"],"condition":"Coletar XP em movimento devolve 1 cartucho a uma arma fora de recarga com espaço no carregador. Intervalo global de 1,25 s.","effects":[]},
+  {"id":"rapidCycle","name":"MECANISMO DE CICLO CURTO","description":"Tempo de recarga ×0,68. Favorece efeitos que ativam ao recarregar ou gastar o último cartucho. Capacidade do carregador ×0,65.","prerequisites":["magnet","repair","killAmmo"],"condition":"","effects":[{"id":"rapidCycle-0","attribute":"Multiplicador de recarga","operator":"×","value":0.68,"unit":""},{"id":"rapidCycle-1","attribute":"Multiplicador do carregador","operator":"×","value":0.65,"unit":""}]},
+  {"id":"targetRelay","name":"TELEMETRIA DE APOIO","description":"Drones causam +35% de dano. O sensor destaca alvos para o tiro manual.","prerequisites":["drones","droneArc","sensorLock"],"condition":"","effects":[{"id":"targetRelay-0","attribute":"Dano dos drones","operator":"×","value":1.35,"unit":""}]},
+  {"id":"reinforcedReserve","name":"RESERVA BLINDADA","description":"Integridade atual e máxima ×1,18. Armadura +1.","prerequisites":["reserveBank","cleanCircuit","armor"],"condition":"","effects":[{"id":"reinforcedReserve-0","attribute":"Integridade atual","operator":"×","value":1.18,"unit":""},{"id":"reinforcedReserve-1","attribute":"Integridade máxima","operator":"×","value":1.18,"unit":""},{"id":"reinforcedReserve-2","attribute":"Armadura","operator":"+","value":1,"unit":""}]},
+  {"id":"heavyBore","name":"CALIBRE DE RUPTURA","description":"Dano ×1,25 e velocidade de projétil ×1,5.","prerequisites":["damage","bossHunter","finisher"],"condition":"","effects":[{"id":"heavyBore-0","attribute":"Dano direto","operator":"×","value":1.25,"unit":""},{"id":"heavyBore-1","attribute":"Velocidade dos projéteis","operator":"×","value":1.5,"unit":""}]},
+  {"id":"cryoBurst","name":"ESTILHAÇO GLACIAL","description":"Tiros que eliminam um alvo resfriado causam uma explosão que resfria inimigos próximos por 1,5 s.","prerequisites":["freeze","pierce","coldReload"],"condition":"Tiros que eliminam um alvo resfriado causam uma explosão que resfria inimigos próximos por 1,5 s.","effects":[]},
+  {"id":"rotorCoil","name":"BOBINA ORBITAL","description":"Dano dos rotores ×1,35 e duração de cada volta ×0,85.","prerequisites":["rotors","rotorReach","rotorDrive"],"condition":"","effects":[{"id":"rotorCoil-0","attribute":"Dano dos rotores","operator":"×","value":1.35,"unit":""},{"id":"rotorCoil-1","attribute":"Duração da volta dos rotores","operator":"×","value":0.85,"unit":""}]},
+  {"id":"blastCascade","name":"CÂMARA DE FRAGMENTAÇÃO","description":"Tamanho dos projéteis ×1,35. Dano direto ×1,2.","prerequisites":["blast","blastRadius","retaliation"],"condition":"","effects":[{"id":"blastCascade-0","attribute":"Tamanho dos projéteis","operator":"×","value":1.35,"unit":""},{"id":"blastCascade-1","attribute":"Dano direto","operator":"×","value":1.2,"unit":""}]},
+  {"id":"conductiveFeed","name":"ALIMENTAÇÃO CONDUTIVA","description":"Descargas causam +25% de dano.","prerequisites":["shock","stun","conductivity"],"condition":"Descargas causam +25% de dano.","effects":[]},
+  {"id":"reagentPressure","name":"PRESSÃO DE REAGENTE","description":"Dano das cargas corrosivas ×1,35.","prerequisites":["corrosion","corrosionFuse","corrosionCatalyst"],"condition":"","effects":[{"id":"reagentPressure-0","attribute":"Dano da corrosão","operator":"×","value":1.35,"unit":""}]},
+  {"id":"scanFocus","name":"FOCO DE VARREDURA","description":"Intervalo do sensor ×0,8 e dano do sensor ×1,3.","prerequisites":["sensor","sensorRange","sensorLock"],"condition":"","effects":[{"id":"scanFocus-0","attribute":"Intervalo do sensor","operator":"×","value":0.8,"unit":""},{"id":"scanFocus-1","attribute":"Dano do sensor","operator":"×","value":1.3,"unit":""}]},
+  {"id":"lightFrame","name":"ESTRUTURA ALIVIADA","description":"Velocidade de movimento ×1,15 e alcance de coleta ×1,25.","prerequisites":["dash","speed","grace"],"condition":"","effects":[{"id":"lightFrame-0","attribute":"Velocidade de movimento","operator":"×","value":1.15,"unit":""},{"id":"lightFrame-1","attribute":"Alcance de coleta","operator":"×","value":1.25,"unit":""}]},
+  {"id":"sustainedFire","name":"CICLO DE ALIMENTAÇÃO","description":"Capacidade do carregador ×1,25 e tempo de recarga ×0,85.","prerequisites":["rate","range","extra"],"condition":"","effects":[{"id":"sustainedFire-0","attribute":"Multiplicador do carregador","operator":"×","value":1.25,"unit":""},{"id":"sustainedFire-1","attribute":"Multiplicador de recarga","operator":"×","value":0.85,"unit":""}]}
+].map(item=>{
+ const [group,tree]=treeLabels[item.prerequisites[0]];
+ return {...item,group,tree,type:'Normal',rarity:'Raro',unlockLevel:1,
+  notes:'Requer todos os módulos listados.',accent:'#ffd27c',updatedAt:null};
+});
+defaults.push(...advancedDefaults);
 const stableRecord=value=>JSON.stringify(value, function(key,item){return item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item;});
 const clone=x=>JSON.parse(JSON.stringify(x)),byId=new Map(defaults.map(s=>[s.id,s])),attributes=Object.values(fields),reverse=Object.fromEntries(Object.entries(fields).map(([k,v])=>[v,k]));
 let runData=null;
@@ -1530,12 +1562,16 @@ function migrate(skills,revision=true){
  const sourceRevision=typeof revision==='number'?revision:null,legacy=revision!==false&&revision!==CATALOG_REVISION;
  if(!Array.isArray(skills))return skills;const result=clone(skills).filter(s=>!retiredProgressionIds.has(s?.id)),used=new Set(result.filter(Boolean).map(s=>s.id)),renamed=new Map();
  for(const item of result){if(item?.type==='Especialização'&&byId.get(item.id)?.type==='Gambiarra'){item.type='Gambiarra';item.unlockLevel=20;item.group='Gambiarras do Biruta';}for(const key of ['prerequisites','synergies'])if(Array.isArray(item?.[key]))item[key]=item[key].filter(id=>!retiredProgressionIds.has(id));}
- if(legacy)for(let i=0;i<result.length;i++){const item=result[i],before=previousWeaponDefaults.get(item?.id);if(before&&stableRecord(item)===stableRecord(before))result[i]=clone(byId.get(item.id));}
+ if(legacy)for(let i=0;i<result.length;i++){const item=result[i],before=previousWeaponDefaults.get(item?.id)||previousTreeDefaults.get(item?.id);if(before&&stableRecord(item)===stableRecord(before))result[i]=clone(byId.get(item.id));}
  for(const s of result)for(const [id,before,after,legacyCondition] of ruleUpdates)if(s?.id===id){if(s.condition===(legacyCondition??before))s.condition=after;if(typeof s.description==='string'&&s.description.startsWith(before)&&!s.description.startsWith(after))s.description=s.description.replace(before,after);}
- if(legacy)for(const s of result){const base=addedDefaults.find(b=>b.id===s?.id);if(base&&((sourceRevision!==null&&sourceRevision<(catalogIntroductions[base.id]||2))||s.type!==base.type||s.condition!==base.condition||s.robot!==base.robot)){let id='custom-'+s.id,n=2;while(used.has(id))id='custom-'+s.id+'-'+n++;renamed.set(s.id,id);used.add(id);s.id=id;}}
+ if(legacy)for(const s of result){const base=[...addedDefaults,...advancedDefaults].find(b=>b.id===s?.id);if(base&&((sourceRevision!==null&&sourceRevision<(advancedDefaults.includes(base)?9:(catalogIntroductions[base.id]||2)))||s.type!==base.type||s.condition!==base.condition||s.robot!==base.robot)){let id='custom-'+s.id,n=2;while(used.has(id))id='custom-'+s.id+'-'+n++;renamed.set(s.id,id);used.add(id);s.id=id;}}
  if(renamed.size)for(const s of result){if(Array.isArray(s?.prerequisites))s.prerequisites=s.prerequisites.map(id=>renamed.get(id)||id);if(Array.isArray(s?.synergies))s.synergies=s.synergies.map(id=>renamed.get(id)||id);}
  const repair=result.find(s=>s?.id==='repair');if(repair?.condition===legacyRepairCondition)repair.condition=updatedRepairBenefit;if(repair?.description===legacyRepairDescription)repair.description=defaults.find(s=>s.id==='repair').description;
- for(const base of addedDefaults.filter(item=>!retiredProgressionIds.has(item.id)))if(!result.some(s=>s?.id===base.id))result.push(clone(base));return result;
+ for(const base of addedDefaults.filter(item=>!retiredProgressionIds.has(item.id)))if(!result.some(s=>s?.id===base.id))result.push(clone(base));for(const base of advancedDefaults)if(!result.some(s=>s?.id===base.id)){
+  const enabled=base.prerequisites.every(id=>result.some(item=>item?.id===id&&item.enabled!==false));
+  result.push(enabled?clone(base):{...clone(base),enabled:false});
+ }
+ return result;
 }
 function load(){try{const envelope=JSON.parse(root.localStorage?.getItem(storageKey)||'null');if(envelope?.version===1){const skills=migrate(envelope.skills,envelope.catalogRevision??1);if(validate(skills).ok)return skills;}}catch(_){}return clone(defaults);}
 function save(skills){const check=validate(skills);if(!check.ok)return check;try{if(!root.localStorage)throw Error('Armazenamento indisponível');root.localStorage.setItem(storageKey,JSON.stringify({version:1,catalogRevision:CATALOG_REVISION,skills:clone(skills)}));return {ok:true,errors:[]};}catch(_){return {ok:false,errors:['Não foi possível salvar neste dispositivo.']};}}

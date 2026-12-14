@@ -51,6 +51,7 @@ jobs:
           node tests/weapon-state.cjs
           node tests/balance-panel.cjs
           node tests/balance-migration.cjs
+          node tests/power-tree.cjs
           node tests/shield-status.cjs
           node tests/shield-shock.cjs
           node tests/growth.cjs

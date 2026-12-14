@@ -37,8 +37,8 @@ check('boss chest exhaustion goes straight to ordinary modules, never experiment
 });
 check('revision8 keeps edits and custom modules, migrates chassis to20 and permanently retires12old records',()=>{
  const old=JSON.parse(fs.readFileSync('tests/fixtures/balance-revision7.json','utf8'));old.find(s=>s.id==='damage').name='Meu dano';old.find(s=>s.id==='damage').effects[0].value=2.4;old.find(s=>s.id==='tailDecoy').name='Minha gambiarra';
- const migrated=run(`window.ScrewBalance.migrate(${JSON.stringify(old)},7)`);assert.equal(migrated.length,74);assert.equal(run(`window.ScrewBalance.validate(${JSON.stringify(migrated)}).ok`),true);assert.equal(migrated.find(s=>s.id==='damage').effects[0].value,2.4);assert.equal(migrated.find(s=>s.id==='tailDecoy').name,'Minha gambiarra');assert.equal(migrated.find(s=>s.id==='tailDecoy').unlockLevel,20);assert.equal(migrated.find(s=>s.id==='tailDecoy').type,'Gambiarra');assert.equal(migrated.some(s=>s.id==='pulseCoil'||s.type==='Experimento'),false);
- assert.equal(JSON.stringify(run(`window.ScrewBalance.migrate(${JSON.stringify(migrated)},8)`)),JSON.stringify(migrated));
+ const migrated=run(`window.ScrewBalance.migrate(${JSON.stringify(old)},7)`);assert.equal(migrated.length,89);assert.equal(run(`window.ScrewBalance.validate(${JSON.stringify(migrated)}).ok`),true);assert.equal(migrated.find(s=>s.id==='damage').effects[0].value,2.4);assert.equal(migrated.find(s=>s.id==='tailDecoy').name,'Minha gambiarra');assert.equal(migrated.find(s=>s.id==='tailDecoy').unlockLevel,20);assert.equal(migrated.find(s=>s.id==='tailDecoy').type,'Gambiarra');assert.equal(migrated.some(s=>s.id==='pulseCoil'||s.type==='Experimento'),false);
+ assert.equal(JSON.stringify(run(`window.ScrewBalance.migrate(${JSON.stringify(migrated)},9)`)),JSON.stringify(migrated));
 });
 console.log(checks+' unified progression groups passed.');
 

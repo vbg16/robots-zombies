@@ -1,6 +1,6 @@
 # Screwvivors — direção do projeto
 
-> **Protótipo atual BUILD74 (desenvolvimento):** [contrato vigente](contrato-atual.md) e [verificação da versão](build68-verificacao.md). Valores e equilíbrio seguem experimentais; os registros antigos abaixo preservam sua data e escopo.
+> **Protótipo atual BUILD75 (desenvolvimento):** [contrato vigente](contrato-atual.md) e [verificação da versão](build68-verificacao.md). Valores e equilíbrio seguem experimentais; os registros antigos abaixo preservam sua data e escopo.
 
 ## Entradas rápidas
 

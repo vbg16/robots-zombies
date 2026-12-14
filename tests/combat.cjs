@@ -221,11 +221,11 @@ for(const milestone of [3,6,9,10]){
  elements.get('choices').children.at(-1).onclick();assert.equal(run('state'),'playing');
 }
 
-assert.equal(run('SKILLS.length'),56);
-assert.equal(run('new Set(SKILLS.map(s=>s.id)).size'),56);
+assert.equal(run('SKILLS.length'),71);
+assert.equal(run('new Set(SKILLS.map(s=>s.id)).size'),71);
 fresh();assert.equal(run('availableSkills().length'),14,'only roots offered initially');
 for(const root of run('SKILLS.filter(s=>!s.parent).map(s=>s.id)')){
- fresh();assert.equal(run(`SKILLS.filter(s=>s.parent==='${root}').length`),3,'each root opens three children');
+ fresh();assert.equal(run(`SKILLS.filter(s=>s.parent==='${root}'&&!s.requirements).length`),3,'each root opens three children');
  assert.equal(run(`availableSkills().some(s=>s.parent==='${root}')`),false);
  run(`state='upgrade';offeredSkills=[SKILLS.find(s=>s.id==='${root}')];offerVersion++;chooseSkill('${root}',offerVersion)`);
  assert.equal(run(`availableSkills().filter(s=>s.parent==='${root}').length`),root==='reserveBank'?1:3,'extra prerequisites remain enforced');
@@ -291,7 +291,7 @@ for(const id of run('Object.keys(WEAPONS)')){
 }
 fresh();assert.equal(run('player.acquired.size'),0);assert.equal(run('player.ammo'),24);assert.equal(run('player.reloadTime'),0);assert.equal(run('player.hitCooldowns.retaliation'),0);
 run(`const savedRandom=Math.random;try{Math.random=()=>{throw Error('Render used combat RNG');};draw();}finally{Math.random=savedRandom;}`);
-console.log('56 unique tree nodes, prerequisites, multiplicative costs, conditional effects, 120s timers, all magazines/reloads, bursts, statuses, rendering and reset passed.');
+console.log('71 unique tree nodes, prerequisites, multiplicative costs, conditional effects, 120s timers, all magazines/reloads, bursts, statuses, rendering and reset passed.');
 fresh();run('upgrade()');
 assert.equal(elements.get('overlay')['data-mode'],'upgrade');
 for(const card of elements.get('module-options').children){const id=card['data-skill'];assert.ok(fs.existsSync('assets/skills/'+id+'.svg'));assert.equal(card.children[0].src,'assets/skills/'+id+'.svg');}
@@ -393,13 +393,13 @@ fresh();run('player.frenzy=6;pause()');const overloadValues=elements.get('choice
 fresh();const beforeManual=run('JSON.stringify({profile,damage:player.damage,acquired:[...player.acquired],state})');run('renderCompendium()');
 assert.equal(run('JSON.stringify({profile,damage:player.damage,acquired:[...player.acquired],state})'),beforeManual,'consulting catalog is read only');
 const manual=elements.get('module-compendium');assert.equal(manual.children.length,21,'manual includes fourteen trees, relics and six chassis');
-const manualCards=manual.children.flatMap(group=>group.children[1].children);assert.equal(manualCards.length,97);assert.equal(new Set(manualCards.map(card=>card['data-module'])).size,97,'all catalog entries appear once');
+const manualCards=manual.children.flatMap(group=>group.children[1].children);assert.equal(manualCards.length,112);assert.equal(new Set(manualCards.map(card=>card['data-module'])).size,112,'all catalog entries appear once');
 assert.ok(manualCards.find(card=>card['data-module']==='rivetMatrix'),'new physical device has its own compendium entry');
 assert.ok(manualCards.find(card=>card['data-module']==='reloadBlade'),'reload-window device has its own compendium entry');
 const pierceManual=manualCards.find(card=>card['data-module']==='pierce');assert.equal(pierceManual.children[3].textContent,'REQUISITO: NÚCLEO CRIOGÊNICO');
 assert.ok(manualCards.find(card=>card['data-module']==='ricochet').children[2].textContent.includes(run("SKILLS.find(s=>s.id==='ricochet').cost")),'manual uses current canonical costs');
 run('renderCompendium()');assert.equal(manual.children.length,21,'reopening catalog replaces instead of duplicating entries');
-console.log('Garage compendium covers 74 modules and 23 exclusive boss relics without mutating the run or profile.');
+console.log('Garage compendium covers 89 modules and 23 exclusive boss relics without mutating the run or profile.');
 assert.ok(manualCards.find(card=>card['data-module']==='ricochet').children[3].textContent.includes('projéteis de retorno; exige ao menos uma arma sem retorno'),'manual explains mixed-arsenal ricochet eligibility');
 
 // One run-only reroll replaces level-up choices without granting a skill or advancing combat.
