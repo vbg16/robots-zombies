@@ -20,7 +20,7 @@ const defaults = JSON.parse(catalog);
 run('reset()');
 assert.equal(run("SKILLS.find(s=>s.id==='damage').benefit"),'Dano ×2.','default cards retain authored benefit text instead of exposing numeric adapter internals');
 assert.equal(run("SKILLS.find(s=>s.id==='corrosionFuse').cost"),'Dano das novas cargas ×0,75.','default corrosion cost remains explicit');
-assert.equal(defaults.length, 74, 'the panel contains the original54 plus thirty-two added modules');
+assert.equal(defaults.length, 74, 'the panel contains the 56 normal modules and 18 chassis protocols');
 assert.equal(new Set(defaults.map(item => item.id)).size, 74, 'catalog ids are unique');
 assert.deepEqual(defaults.filter(item=>canonical.modules.some(legacy=>legacy.id===item.id)).map(item=>item.id).sort(), canonical.modules.filter(item=>!['blessing','experiment'].includes(item.kind)).map(item => item.id).sort(), 'new modules must preserve all54 original IDs');
 assert.deepEqual(JSON.parse(run('JSON.stringify([...BASE_NORMAL,...BASE_BLESSINGS,...BASE_EXPERIMENTS,...Object.values(BASE_SPECIALIZATIONS).flat()].map(item=>item.id).sort())')),defaults.map(item=>item.id).sort(),'every module implemented in the game must be represented in the editable catalog');

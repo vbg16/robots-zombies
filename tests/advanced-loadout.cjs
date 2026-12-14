@@ -77,16 +77,23 @@ assert.equal(run('oldProjectile.slot'),1);close(run('oldProjectile.directDamage'
 const oldWeapon=run('oldProjectile.weapon'),oldDamage=run('oldProjectile.damage');
 run('for(const s of weaponSlots)s.ammo=Math.max(0,magazineSize(s)-1);reloadAllWeapons();level=20');
 const loading=json('weaponSlots.map(s=>({ammo:s.ammo,left:s.reloadTime,total:s.reloadTotal}))');
-assert.equal(run('offerWeaponEvolution()'),true);assert.equal(run('evolutionSlotIndex'),0);
-const firstCard=h.elements.get('choices').children[0].onclick,firstSkip=h.elements.get('choices').children.at(-1).onclick,firstVersion=run('offerVersion'),firstId=run('offeredWeaponEvolutions[0].id');
-const refitFrozen=run('JSON.stringify({clock,weaponSlots,bullets})');run('tick(99);pause()');assert.equal(run('JSON.stringify({clock,weaponSlots,bullets})'),refitFrozen,'sequential refits freeze all guns');
-assert.equal(run(`chooseWeaponEvolution('${firstId}',${firstVersion})`),true);assert.equal(run('state'),'evolution');assert.equal(run('evolutionSlotIndex'),1);
-assert.equal(run(`chooseWeaponEvolution('${firstId}',${firstVersion})`),false);firstCard();firstSkip();assert.equal(run('evolutionSlotIndex'),1,'stale primary callbacks cannot skip the next gun');
-assert.equal(run('declineWeaponEvolution(offerVersion)'),true);assert.equal(run('state'),'evolution');assert.equal(run('evolutionSlotIndex'),2);
-assert.equal(run(`chooseWeaponEvolution('${firstId}',offerVersion)`),false,'another weapon refit cannot be installed');
-assert.equal(run('chooseWeaponEvolution(offeredWeaponEvolutions[0].id,offerVersion)'),true);assert.equal(run('state'),'playing');assert.equal(run('weaponSlots[1].weaponEvolution'),null,'refusal applies only to that gun');assert.equal(run('weaponSlots[2].weaponEvolution.weapon'),'flame');
+assert.equal(run('offerGambiarra()'),true);
+const refitFrozen=run('JSON.stringify({clock,weaponSlots,bullets})');
+run('tick(99);pause()');
+assert.equal(run('JSON.stringify({clock,weaponSlots,bullets})'),refitFrozen,'joint refit freezes all guns');
+assert.ok(run('chooseGambiarraChassis(SPECIALIZATIONS.swarm[0].id,offerVersion)'));
+assert.equal(run('chooseGambiarraWeapon(1,WEAPON_EVOLUTIONS.machine[0].id,offerVersion)'),false,'wrong slot');
+assert.equal(run('chooseGambiarraWeapon(0,WEAPON_EVOLUTIONS.machine[0].id,offerVersion-1)'),false,'stale event');
+for(const i of [0,1,2]){
+ assert.equal(run('confirmGambiarra(offerVersion)'),false,'partial equipment cannot install');
+ assert.equal(run('weaponSlots.every(s=>!s.weaponEvolution)'),true);
+ assert.ok(run(`chooseGambiarraWeapon(${i},WEAPON_EVOLUTIONS[weaponSlots[${i}].weapon.id][0].id,offerVersion)`));
+}
+assert.equal(run('confirmGambiarra(offerVersion)'),true);
+assert.equal(run('state'),'playing');
+assert.deepEqual(json('weaponSlots.map(s=>s.weaponEvolution.weapon)'),['machine','sniper','flame']);
 assert.deepEqual(json('weaponSlots.map(s=>({ammo:s.ammo,left:s.reloadTime,total:s.reloadTotal}))'),loading,'no stage refills ammo or completes a reload');
-assert.equal(run('oldProjectile.weapon'),oldWeapon);assert.equal(run('oldProjectile.damage'),oldDamage);assert.equal(run('oldProjectile.weapon.pierce'),3);assert.equal(run('offerWeaponEvolution()'),false,'declined offers do not return');
+assert.equal(run('oldProjectile.weapon'),oldWeapon);assert.equal(run('oldProjectile.damage'),oldDamage);assert.equal(run('oldProjectile.weapon.pierce'),3);assert.equal(run('offerGambiarra()'),false,'installed offers do not return');
 
 // The shared safety budget rotates first service across guns rather than starving auxiliaries.
 setup();run('globalThis.budgetServed=[];firing=true');
@@ -100,4 +107,4 @@ assert.equal(run('JSON.stringify({ROBOTS,WEAPONS,AMMO})'),catalog,'runtime loado
 setup('swarm','disc',['machine']);run("SKILLS.find(s=>s.id==='rate').apply()");assert.equal(run("SKILLS.find(s=>s.id==='ricochet').available()"),true);run("SKILLS.find(s=>s.id==='ricochet').apply();emitProjectiles(0,weaponSlots[0]);emitProjectiles(0,weaponSlots[1])");assert.equal(run('bullets[0].bounces'),0);assert.equal(run('bullets[1].bounces'),1);
 setup('swarm','disc',[]);run("SKILLS.find(s=>s.id==='rate').apply()");assert.equal(run("SKILLS.find(s=>s.id==='ricochet').available()"),false);
 
-console.log('Advanced loadout passed: ownership/capacity/dedup, six one-gun chassis, dual/triple costs, fixed equipment, independent manual fire/reload/bursts, shared HP/repair, source refunds/snapshots, sequential level20 refits, pause/reset and rotating400-projectile budget.');
+console.log('Advanced loadout passed: ownership/capacity/dedup, six one-gun chassis, dual/triple costs, fixed equipment, independent manual fire/reload/bursts, shared HP/repair, source refunds/snapshots, joint level20 refits, pause/reset and rotating400-projectile budget.');

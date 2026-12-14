@@ -58,15 +58,15 @@ const builds=[
   avoid:['Não trate a queimadura como dano instantâneo.','Não reduza ainda mais o alcance sem uma forma de se aproximar com segurança.'],tags:['Fogo','Resfriamento','Dano contínuo']
  },
  {
-  id:'rede-de-plasma',evolution:'tesla-branchCoil',name:'Rede de Plasma',robot:'volt',weapon:'tesla',
+  id:'rede-de-plasma',evolution:'tesla-focusedCoil',name:'Rede de Plasma',robot:'volt',weapon:'tesla',
   summary:'Descargas e explosões usam inimigos agrupados como uma rede industrial.',
   engine:'O VOLT fortalece descargas; fogo persiste enquanto perfuração, eletricidade e explosões distribuem dano por grupos.',
-  skills:['shock','damage','burn','blast','conductivity','freeze','pierce','stun'],core:['shock','damage','burn','blast'],
-  blessings:['pulseCoil','triggerRegulator','spareBattery'],specialization:'extraFork',experiments:['unstableLens','volatileReactor'],
-  strength:'Dano distribuído, alcance elétrico e interrupção de movimento.',
-  weakness:'Menos vida e vários custos de dano direto; perde eficiência contra um alvo isolado.',
-  strategy:'Acerte a borda de grupos compactos. Mantenha caminhos de fuga e evite entrar no centro para buscar mais alvos.',
-  avoid:['Descargas secundárias não devem iniciar uma recursão infinita de explosões.','Paralisar movimento não cancela um ataque já programado.'],tags:['Eletricidade','Fogo','Área']
+  skills:['shock','damage','burn','blast','bossHunter','rate','freeze','pierce'],core:['shock','damage','burn','blast'],
+  blessings:['pulseCoil','triggerRegulator','spareBattery'],specialization:'chargeRecovery',experiments:['unstableLens','volatileReactor'],
+  strength:'Descargas em grupo, reposição de munição e dano concentrado contra chefes.',
+  weakness:'O VOLT tem pouca vida. Caça-Titãs reduz o alcance e a Bobina Concentrada atinge um alvo a menos.',
+  strategy:'Alinhe os disparos com a horda para recuperar munição. Contra o Prisma, pare entre as faixas e concentre os tiros no chefe.',
+  avoid:['Descargas secundárias não devem iniciar uma recursão infinita de explosões.','Evite atravessar uma faixa durante o disparo do laser.'],tags:['Eletricidade','Fogo','Área']
  },
  {
   id:'demolicao-de-campo',evolution:'grenade-doubleShell',name:'Demolição de Campo',robot:'bastion',weapon:'grenade',

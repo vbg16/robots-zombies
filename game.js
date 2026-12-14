@@ -134,7 +134,7 @@ function loadProfile(){
 let profile=loadProfile();
 function renderProfileResources(){
  const bolts=el('profile-bolts'),parts=el('profile-parts'),status=el('profile-save-status');
- if(bolts)bolts.textContent='PARAFUSOS · '+profile.bolts.toLocaleString('pt-BR');
+ if(bolts)bolts.textContent='PARAFUSOS · '+profile.bolts.toLocaleString(window.ScrewEnglish?.language||'pt-BR');
  if(parts)parts.textContent=Object.entries(BOSS_PART_NAMES).map(([id,name])=>name+' · '+profile.bossParts[id]).join('   /   ');
  if(status){status.textContent=profileStorageAvailable?'SALVO NESTE DISPOSITIVO':'SALVAMENTO LOCAL INDISPONÍVEL';status.style.color=profileStorageAvailable?'#81d7be':'#ff8b8b';}
 }
@@ -398,6 +398,11 @@ function renderLoadout(){
  el('chassis-name').textContent=ROBOTS[selectedRobot].name;el('chassis-description').textContent=ROBOTS[selectedRobot].description;
  el('garage-robot-preview').src=(ROBOTS[selectedRobot].portrait||'assets/robots/prot-0001-simple.png');el('garage-robot-preview').style.filter=ROBOTS[selectedRobot].filter||'none';
  for(const id of Object.keys(WEAPONS)){const button=el('weapon-'+id),owned=gearOwned('weapons',id);button.setAttribute('aria-pressed',String(id===selectedWeapon));button.setAttribute('aria-label',WEAPONS[id].name+(owned?'':' · BLOQUEADA · '+gearPriceText('weapons',id)));el('weapon-status-'+id).textContent=owned?(id===selectedWeapon?'SELECIONADA':'DESBLOQUEADA'):'DESBLOQUEAR · '+gearPriceText('weapons',id);}
+ const remaining=GARAGE_PRICES.weapons.shotgun.bolts-profile.bolts;
+ el('garage-goal').textContent=gearOwned('weapons','shotgun')
+  ? 'Escolha o chassi e as armas abaixo. Para ajustar o áudio, use Configurar incursão.'
+  : remaining<=0 ? 'Você já pode comprar a escopeta. Selecione a arma abaixo para desbloqueá-la.'
+  : 'Comece com o PROT-0001 e a metralhadora. '+(remaining===1?'Falta 1 parafuso':'Faltam '+remaining+' parafusos')+' para comprar a escopeta.';
  el('loadout').textContent=ROBOTS[selectedRobot].name+' · '+selectedLoadout().map(id=>WEAPONS[id].name).join(' + ');
  if(typeof window.dispatchEvent==='function'&&typeof window.CustomEvent==='function')window.dispatchEvent(new window.CustomEvent('screw:garage-change'));el('weapon-description').textContent=WEAPONS[selectedWeapon].description+' Carregador: '+AMMO[selectedWeapon][0]+' · recarga: '+AMMO[selectedWeapon][1].toFixed(1)+' s.';
 }
@@ -417,6 +422,7 @@ function openRunConfig(){
  if(state!=='garage')return false;screenTransition();clearInput();offerVersion++;state='configuration';el('garage').hidden=true;el('combat').hidden=true;el('title-screen').hidden=true;el('run-config').hidden=false;el('config-robot').textContent=ROBOTS[selectedRobot].name;el('config-weapon').textContent=selectedLoadout().map(id=>WEAPONS[id].name).join(' + ')+' · '+loadoutCostText(selectedLoadout().length);el('config-portrait').src=ROBOTS[selectedRobot].portrait;el('config-portrait').style.filter=ROBOTS[selectedRobot].filter||'none';focusViewHeading('config-title');return true;
 }
 function reset(){
+ runStartResources={bolts:profile.bolts,parts:{...profile.bossParts}};
  screenTransition();
  sanitizeAuxWeapons();configureRunBalance();clearInput();offerVersion++;if(protAnimation){protAnimation.play('idle','down');protAnimation.time=0;}for(const animation of chassisAnimations.values()){animation.play('idle','down');animation.time=0;}runRobot=Object.freeze({...ROBOTS[selectedRobot],id:selectedRobot});runWeapon=Object.freeze({...WEAPONS[selectedWeapon],id:selectedWeapon});
  el('run-config').hidden=true;el('title-screen').hidden=true;el('garage').hidden=true;el('combat').hidden=false;resize();
@@ -432,6 +438,7 @@ function reset(){
  aim={x:width/2+100,y:height/2,active:false};syncCamera();state='playing';el('overlay').hidden=true;el('pause').textContent='Ⅱ';el('pause').setAttribute('aria-label','Pausar partida');updateHUD();
 }
 function show(title,description,label){
+ el('run-result').hidden=state!=='won'&&state!=='over';
  renderCombatNotices();
  clearInput();el('overlay').setAttribute('data-mode',state);el('heading').textContent=title;el('description').textContent=description;
  el('eyebrow').textContent=state==='gambiarra'?'OFICINA DE CAMPO / GAMBIARRAS DO BIRUTA':state==='relic'?'OFICINA DE CAMPO / PEÇA RARA':state==='evolution'?'OFICINA DE CAMPO / REFORJA':state==='reward'?'RECUPERAÇÃO DE CAMPO':state==='experiment'?'LABORATÓRIO DO BIRUTA':state==='blessing'?'OFICINA DE CAMPO / GAMBIARRA':(runRobot?.name||'PROT-0001')+' / '+(state==='over'?'SINAL PERDIDO':'PROTOCOLO ATIVO');
@@ -441,7 +448,7 @@ function show(title,description,label){
 }
 function renderRunStats(){
  const panel=document.createElement('section'),heading=document.createElement('h3'),stats=document.createElement('dl');panel.className='run-stats';stats.className='run-attributes';panel.setAttribute('aria-label','Diagnóstico da tentativa');heading.textContent=runRobot.name+' / '+runWeapon.name;const calibration=droneMaturity();if(calibration)heading.textContent+=' · BAIA '+calibration.tier+'/3';
- const number=value=>Number(value.toFixed(2)).toLocaleString('pt-BR');
+ const number=value=>Number(value.toFixed(2)).toLocaleString(window.ScrewEnglish?.language||'pt-BR');
  const rows=[['Integridade',number(player.hp)+' / '+number(player.maxHp)],['Dano direto por projétil',number(emittedShotDamage())],['Intervalo entre disparos',number(fireInterval())+' s'],['Carregador',player.ammo+' / '+magazineSize()],['Recarga completa',number(reloadDuration())+' s'],['Movimento',number(player.speed)+' px/s'],['Redução de dano',number(player.armor)],['Atração de itens',number(player.magnet)+' px']];
  if(player.reserveBank)rows.push(['Banco de reserva',number(player.reserveBank.value)+' / '+player.reserveBank.max+' · excesso de cura ×0,5; excedente de dano atinge HP']);
  if(player.skills.cleanCircuit)rows.push(['Circuito preservado',number(player.cleanCircuitElapsed)+' / 30 s · estágio '+Math.min(2,Math.floor(player.cleanCircuitElapsed/15))+'/2; impactos absorvidos também zeram']);
@@ -473,6 +480,7 @@ function unlockAudio(){window.ScrewAudio?.unlock()?.then(ok=>{if(ok)el('enable-a
 el('enable-audio').onclick=unlockAudio;document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
 el('music-volume').addEventListener('input',e=>window.ScrewAudio?.setMusicVolume(Number(e.target.value)));
 el('effects-volume').addEventListener('input',e=>window.ScrewAudio?.setEffectsVolume(Number(e.target.value)));
+el('quick-deploy').onclick=()=>{if(state==='garage')reset();};
 el('launch').onclick=openRunConfig;el('deploy-run').onclick=()=>{if(state==='configuration')reset();};el('config-back').onclick=()=>{if(state==='configuration')openGarage();};
 el('enter-garage').onclick=openGarage;el('garage-back').onclick=openMenu;el('landscape-back').onclick=openGarage;
 for(const id of Object.keys(WEAPONS))el('weapon-'+id).onclick=()=>activateGear('weapons',id);
@@ -501,7 +509,7 @@ function activateDash(){
 function activeSynergies(){const s=player.skills,has=trait=>weaponSlots.some(slot=>slot.weapon[trait]);return [player.relics?.has('droneRack')?'BAIA DE COMANDO: calibração '+(droneMaturity()?.tier||0)+'/3':null,s.rotors&&(s.freeze||has('freeze'))?'ANEL DE CONTENÇÃO: resfriar alvos ajuda a mantê-los na faixa dos rotores; discos não aplicam frio':null,s.sensor&&s.sensorRelay&&(s.burn||s.freeze||runWeapon.burn||runWeapon.freeze)?'VARREDURA ELEMENTAL: pulsos transmitem fogo e frio instalados':null,s.sensor&&s.sensorLock?'PONTO FRACO: tiros manuais aproveitam a exposição do sensor':null,s.corrosion&&s.corrosionCatalyst&&(s.burn||s.freeze||has('burn')||has('freeze'))?'REAGENTE TÉRMICO: corrosão amplificada em alvos com fogo ou gelo':null,s.crit&&player.acquired.has('extra')?'CRIVO BALÍSTICO: quinto impacto cria um pulso de área':null,s.freeze&&s.finisher?'FRATURA INDUSTRIAL: finalizações de alvos resfriados atingem vizinhos':null,s.knock&&player.acquired.has('speed')?'MOTOR CINÉTICO: velocidade amplia o impacto':null,s.pierce&&s.blast?'ESTILHAÇOS: explosão em cada alvo atravessado':null,s.pierce&&s.shock?'CONDUTOR: descarga atinge até 3 alvos':null,s.blast&&s.shock?'PLASMA: explosões eletrocutam sobreviventes':null,s.thermal&&(s.freeze||has('freeze'))?'CHOQUE TÉRMICO: queimadura ×3 em alvos resfriados':null,s.knock&&s.pierce?'LANÇA INDUSTRIAL: perfuração com empurrão':null,s.ricochet&&s.blast?'DEMOLIÇÃO: explosões em ricochetes':null,s.stun&&(s.shock||has('chain'))?'PANE: descargas interrompem movimento':null].filter(Boolean);}
 function ruptureStatus(slot,fallback){
  if(!player.relics.has('ruptureChamber')||slot.reloadTime>0)return fallback;
- return slot.ammo===1?'ÚLTIMO ×'+Number(globalThis.ScrewRuptureChamber.emit(slot.ruptureCharge??0,1).factor.toFixed(2)).toLocaleString('pt-BR')+' · [R] DESCARTA':'[R] · CARGAS '+(slot.ruptureCharge??0)+'/60';
+ return slot.ammo===1?'ÚLTIMO ×'+Number(globalThis.ScrewRuptureChamber.emit(slot.ruptureCharge??0,1).factor.toFixed(2)).toLocaleString(window.ScrewEnglish?.language||'pt-BR')+' · [R] DESCARTA':'[R] · CARGAS '+(slot.ruptureCharge??0)+'/60';
 }
 function renderPistonHUD(slot,progress){
  const stage=slot.reloadPiston?'emitted':slot.reloadPistonCharge!==undefined&&slot.reloadTime>0?'charging':'';
@@ -598,7 +606,7 @@ function drawCombatFeedback(){
  for(const f of feedback.slice().reverse()){
   if(f.kind==='notice')continue;let row=0;if(f.targetId){row=rows.get(f.targetId)||0;if(row>=3)continue;rows.set(f.targetId,row+1);}
   const value=f.amount>=1000?(f.amount/1000).toFixed(1)+'k':f.amount>=10?Math.round(f.amount).toString():f.amount?.toFixed(1);
-  const text=f.kind==='damage'?(f.shield?'ESCUDO -':f.critical?'CRIT ':'')+value:f.text,x=f.x+(row%2?7:-3),y=f.y-row*18;
+  const text=localizedText(f.kind==='damage'?(f.shield?'ESCUDO -':f.critical?'CRIT ':'')+value:f.text),x=f.x+(row%2?7:-3),y=f.y-row*18;
   ctx.globalAlpha=Math.min(1,f.life*3);ctx.font=f.critical?'bold 16px monospace':'bold 13px monospace';ctx.textAlign='center';ctx.fillStyle='#08121c';ctx.fillText(text,x-1,y+1);ctx.fillText(text,x+1,y+1);ctx.fillStyle=f.color;ctx.fillText(text,x,y);
  }
  ctx.globalAlpha=1;
@@ -723,6 +731,12 @@ function renderCompendium(){
 function moduleSkill(id,name,parent,benefit,cost,apply){
  return {id,name,parent,benefit,cost,describe:()=>benefit+(cost?' Custo: '+cost:''),available:()=>normalSkillAvailable(id,parent),apply:()=>{if(player.acquired.has(id))return false;player.acquired.add(id);applyRunBalance(id,apply);if(id==='sensor')player.sensorTimer=player.sensorTotal=sensorInterval();if(id==='rotors'){player.rotorPhase=0;player.rotorTime=0;player.rotorX=player.x;player.rotorY=player.y;player.rotorHits=[new WeakMap(),new WeakMap(),new WeakMap()];}player.ammo=Math.min(player.ammo,magazineSize());toast((SKILLS.find(s=>s.id===id)?.name||name)+' INSTALADO');return true;}};
 }
+// Independent effects still award loot and kills, but cannot trigger kill rewards.
+const excludedKillSources=new Map([
+ ['matrix','Matriz de Rebites'],['reloadBlade','Lâmina de Recarga'],
+ ['reloadPiston','Pistão de Retorno'],['integrityPulse','Pulso de Integridade']
+]);
+const killRewardNote=' Não contam abates por '+[...excludedKillSources.values()].join(', ')+'.';
 // Each root unlocks three related, combinable children. All nodes are unique per run.
 const SKILLS=[
  moduleSkill('reserveBank','BANCO DE RESERVA',null,'Proteção consumível separada: começa em 20, máximo 40. Converte 50% do excesso de cura. Dano que excede a reserva atinge a integridade.','Recarga das armas ×1,10.',()=>{player.reserveBank={value:20,max:40};player.reloadMult*=1.1;}),
@@ -751,12 +765,12 @@ const SKILLS=[
  moduleSkill('range','PROPULSÃO BALÍSTICA','rate','Alcance dos projéteis ×3.','Tamanho das balas ÷1,25.',()=>{player.projectileLife*=3;player.projectileSize/=1.25;}),
  moduleSkill('armor','BLINDAGEM REFORÇADA',null,'Reduz 2 de dano por golpe; mínimo recebido 1.','Velocidade de movimento dividida por 1,25.',()=>{player.skills.armor=1;player.armor+=2;player.speed/=1.25;}),
  moduleSkill('titan','CHASSI TITÂNICO','armor','Vida máxima e atual ×3. Com Blindagem Reforçada, converte3% da vida máxima em dano por projétil, limitado a75% do dano direto.','Velocidade ÷1,5 e tempo de recarga ×1,5.',()=>{player.maxHp*=3;player.hp*=3;player.speed/=1.5;player.reloadMult*=1.5;}),
- moduleSkill('salvage','BATERIA DE SUCATA','armor','A cada 20 zumbis mortos, recupera uma bateria (20 de vida).','Alcance de coleta ÷1,25. Não ultrapassa a vida máxima.',()=>{player.skills.salvage=1;player.killCounter=0;player.magnet/=1.25;}),
+ moduleSkill('salvage','BATERIA DE SUCATA','armor','A cada 20 zumbis mortos, recupera uma bateria (20 de vida).'+killRewardNote,'Alcance de coleta ÷1,25. Não ultrapassa a vida máxima.',()=>{player.skills.salvage=1;player.killCounter=0;player.magnet/=1.25;}),
  moduleSkill('regen','OFICINA ESTACIONÁRIA','armor','Após 3 s parado, recupera 2 de vida por segundo.','Dano das balas ÷1,25. Mover interrompe o reparo.',()=>{player.skills.regen=1;player.damage/=1.25;}),
  moduleSkill('magnet','CAMPO MAGNÉTICO',null,'Alcance de coleta ×3.','',()=>{player.magnet*=3;}),
  moduleSkill('xp','PROCESSADOR DE EXPERIÊNCIA','magnet','Experiência por núcleo ×2.','Tempo de recarga ×1,5.',()=>{player.skills.xp=1;player.reloadMult*=1.5;}),
  moduleSkill('repair','MANUTENÇÃO NA RECARGA','magnet','Recargas recuperam até5 de vida proporcionalmente à munição reposta.','Tempo de recarga ×1,25. Só funciona após gastar munição.',()=>{player.skills.repair=1;player.reloadMult*=1.25;}),
- moduleSkill('killAmmo','DEPÓSITO AMPLIADO','magnet','Capacidade do carregador ×3; a cada 10 mortes, devolve uma munição. Não repõe munição ao instalar.','',()=>{player.skills.killAmmo=1;player.magazineMult*=3;player.ammoKills=0;}),
+ moduleSkill('killAmmo','DEPÓSITO AMPLIADO','magnet','Capacidade do carregador ×3; a cada 10 mortes, devolve uma munição. Não repõe munição ao instalar.'+killRewardNote,'',()=>{player.skills.killAmmo=1;player.magazineMult*=3;player.ammoKills=0;}),
  moduleSkill('burn','MUNIÇÃO INCENDIÁRIA',null,'Impactos queimam por 3 s: metade do dano da bala por segundo. Em armas incendiárias, a queimadura ganha mais25%.','Alcance dos projéteis ÷1,25.',()=>{player.skills.burn=1;player.projectileLife/=1.25;}),
  moduleSkill('thermal','CHOQUE TÉRMICO','burn','Queimadura causa dano ×3 enquanto o alvo está resfriado.','Dano direto das balas ÷1,5. Exige resfriar o alvo.',()=>{player.skills.thermal=1;player.damage/=1.5;}),
  moduleSkill('ignition','FORNALHA','burn','Duração da queimadura ×3.','Tempo de recarga ×1,5.',()=>{player.skills.ignition=1;player.reloadMult*=1.5;}),
@@ -897,11 +911,13 @@ function fireCommonShooter(shooter){
 function waveRadius(){return Math.max(...[camera.x,camera.x+width].flatMap(x=>[camera.y,camera.y+height].map(y=>Math.hypot(x-player.x,y-player.y))))+96;}
 function isPolice(z){return z.enemyType==='expolice'||z.enemyType==='shieldPolice';}
 function preparePoliceCharge(z){const dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy);z.policePhase='aim';z.chargeTimer=.7;z.chargeDx=d?dx/d:1;z.chargeDy=d?dy/d:0;z.chargeRemaining=Math.min(240,d);z.minionBadge='INVESTIDA';z.minionColor='#ffb66c';}
+function checkEnemyContact(z,oldX,oldY){
+ if(segmentDistance(player.x,player.y,oldX,oldY,z.x,z.y)<z.r+14)hurtPlayer(12,z.x,z.y);
+}
 function tickPoliceCharge(z,dt){
  const factor=z.stunTime>0?0:z.slowTime>0?.5:1;
  if(z.policePhase==='aim'){z.chargeTimer-=dt*factor;if(z.chargeTimer<=0)z.policePhase='charge';return;}
- const x=z.x,y=z.y,travel=Math.min(z.chargeRemaining,340*dt*factor);z.x+=z.chargeDx*travel;z.y+=z.chargeDy*travel;z.chargeRemaining=Math.max(0,z.chargeRemaining-travel);
- if(segmentDistance(player.x,player.y,x,y,z.x,z.y)<z.r+14)hurtPlayer(12,z.x,z.y);
+ const travel=Math.min(z.chargeRemaining,340*dt*factor);z.x+=z.chargeDx*travel;z.y+=z.chargeDy*travel;z.chargeRemaining=Math.max(0,z.chargeRemaining-travel);
  if(z.chargeRemaining<=0)preparePoliceCharge(z);
 }
 function spawnCircularWave(capacity){
@@ -939,19 +955,63 @@ function bossTime(index){return index<BOSS_SCHEDULE.length?BOSS_SCHEDULE[index].
 function spawnBoss(){
  if(boss&&boss.hp>0)return false;
  sound('boss');const cycle=Math.floor(bossIndex/BOSS_SCHEDULE.length),spec=BOSS_SCHEDULE[bossIndex++%BOSS_SCHEDULE.length],hp=Math.round(spec.hp*(1+cycle*.7));bossSpawned=true;
- boss={...spec,hp,maxHp:hp,cycle,speed:spec.speed*(1+cycle*.08),x:player.x,y:player.y-Math.min(height*.4,260),phase:'approach',timer:2,turn:0,hit:0,dx:0,dy:1};
+ boss={...spec,spawnTime:clock,hp,maxHp:hp,cycle,speed:spec.speed*(1+cycle*.08),x:player.x,y:player.y-Math.min(height*.4,260),phase:'approach',timer:2,turn:0,hit:0,dx:0,dy:1};
  spawnBossMinions(boss);const minions=BOSS_MINIONS[spec.id];toast('ALERTA: '+boss.name+' · '+minions.title+' ('+minions.role+')',spec.id==='scrapper'?'#b6d38d':spec.id==='coil'?'#c3b6ed':'#ffb66c');return true;
 }
 function bossMessage(){
  const labels={tellDash:'INVESTIDA — saia da faixa laranja',tellVolley:'DISPAROS — afaste-se dos pontos',tellMortar:'SUCATA EXPLOSIVA — saia dos círculos verdes',tellPulse:'ONDA ELÉTRICA — afaste-se do anel roxo',tellFan:'RAJADA — saia do cone roxo',tellLaser:'LASERS — procure os espaços entre as faixas',laser:'LASERS ATIVOS — fique nos corredores',recover:'PRISMA REFRIGERANDO',dash:'INVESTIDA'};
- return labels[boss.phase]||boss.name+' / '+Math.ceil(boss.hp)+' PV';
+ return labels[boss.phase]||(pursuingBoss(boss)?'PERSEGUIÇÃO · ':'')+boss.name+' / '+Math.ceil(boss.hp)+' PV';
 }
 function remainingRunTime(){return Math.max(0,RUN_DURATION-clock);}
 function formatRemainingTime(){const seconds=Math.ceil(remainingRunTime());return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+const RUN_RECORD_KEY='screwvivors.records.v1';
+let runRecords={seconds:0,kills:0,bosses:0},runStartResources;
+function saveRunRecords(current){
+ // Keep records separate from purchases and inventory. Re-read other tabs' bests.
+ let stored=null,available=true;
+ try{stored=localStorage.getItem(RUN_RECORD_KEY);}catch{available=false;}
+ try{stored=JSON.parse(stored);}catch{stored=null;}
+ const improved=[];
+ for(const [key,label] of [['seconds','tempo'],['kills','eliminações'],['bosses','chefes']]){
+  const value=stored?.[key],limit=key==='seconds'?RUN_DURATION:999999999;
+  if(Number.isSafeInteger(value)&&value>=0&&value<=limit)runRecords[key]=Math.max(runRecords[key],value);
+  if(current[key]>runRecords[key]){improved.push(label);runRecords[key]=current[key];}
+ }
+ if(available)try{localStorage.setItem(RUN_RECORD_KEY,JSON.stringify(runRecords));}catch{available=false;}
+ return {available,improved};
+}
+function showRunResult(){
+ const won=state==='won',seconds=Math.min(RUN_DURATION,profileCount(clock));
+ const {available,improved}=saveRunRecords({seconds,kills:profileCount(kills),bosses:profileCount(bossKills)});
+ const time=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ const num=n=>n.toLocaleString(window.ScrewEnglish?.language||'pt-BR');
+ const panel=el('run-result');panel.replaceChildren();
+ const add=(parent,tag,cls,text)=>{
+  const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node;
+ };
+ const stats=add(panel,'dl','result-stats','');
+ for(const [label,value] of [['Tempo',time(seconds)],['Eliminações',num(kills)],['Chefes',num(bossKills)],['Nível',num(level)]]){
+  const cell=add(stats,'div','result-cell','');add(cell,'dt','',label);add(cell,'dd','',value);
+ }
+ const loot=add(panel,'div','result-loot','');
+ add(loot,'strong','','PARAFUSOS  +'+num(Math.max(0,profile.bolts-runStartResources.bolts)));
+ const parts=[];
+ for(const [id,name] of Object.entries(BOSS_PART_NAMES)){
+  const count=profile.bossParts[id]-runStartResources.parts[id];
+  if(count>0)parts.push(name+' ×'+num(count));
+ }
+ add(loot,'span','',parts.length?'PEÇAS  ·  '+parts.join('  /  '):'NENHUMA PEÇA DE CHEFE');
+ add(panel,'div','result-best','Recordes pessoais  ·  '+time(runRecords.seconds)+'  /  '+num(runRecords.kills)+' eliminações  /  '+num(runRecords.bosses)+' chefes');
+ if(improved.length)add(panel,'div','result-new','Novo recorde de '+improved.join(', '));
+ if(!available||!profileStorageAvailable)add(panel,'div','result-warning','Salvamento local indisponível. Alguns dados podem se perder ao sair.');
+ show(won?'INCURSÃO CONCLUÍDA':'FIM DA TRANSMISSÃO',weaponSlots.map(slot=>slot.weapon.name).join('  /  '),'REPETIR CONFIGURAÇÃO');
+ el('eyebrow').textContent=runRobot.name+'  /  '+(won?'VITÓRIA':'DERROTA');
+ el('overlay').scrollTop=0;
+}
 function finishTimedRun(){
  if(state!=='playing'||player.hp<=0)return false;
  clock=RUN_DURATION;clearInput();offerVersion++;hazards=[];hostile=[];state='won';
- sound('upgrade');show('INCURSÃO CONCLUÍDA','Você sobreviveu aos 20 minutos. '+kills+' eliminações · '+bossKills+' chefes derrotados. Parafusos e peças já coletados permanecem na garagem.','REPETIR CONFIGURAÇÃO');return true;
+ sound('upgrade');showRunResult();return true;
 }
 function applyUpgradeBreather(){
  if(player.hp<=0||clock>=RUN_DURATION)return 0;
@@ -970,8 +1030,24 @@ function buildPackGrid(){
 function packDirection(z,x,y,playerDistance,grid){
  if(!packEligible(z))return {x,y};
  const cx=Math.floor(z.x/240),cy=Math.floor(z.y/240),near=[];
- for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const item of grid.get((cx+a)+','+(cy+b))||[]){if(item.z===z)continue;const distance=Math.hypot(item.x-z.x,item.y-z.y);if(distance<=220)near.push({...item,distance});}
- near.sort((a,b)=>a.distance-b.distance||a.rank-b.rank);near.length=Math.min(8,near.length);if(!near.length)return {x,y};
+ // Keep only the closest eight in distance/rank order, even in dense packs.
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+  const cell=grid.get((cx+a)+','+(cy+b));
+  if(!cell)continue;
+  for(const item of cell){
+   if(item.z===z)continue;
+   const dx=item.x-z.x,dy=item.y-z.y;
+   if(Math.abs(dx)>220||Math.abs(dy)>220)continue;
+   const distance=Math.hypot(dx,dy);
+   if(!(distance<=220))continue;
+   let i=near.length;
+   while(i&&(near[i-1].distance>distance||(near[i-1].distance===distance&&near[i-1].rank>item.rank)))i--;
+   if(i===8)continue;
+   for(let j=Math.min(near.length,7);j>i;j--)near[j]=near[j-1];
+   near[i]={z:item.z,x:item.x,y:item.y,rank:item.rank,distance};
+  }
+ }
+ if(!near.length)return {x,y};
  let sx=0,sy=0,mx=0,my=0;for(const item of near){mx+=item.x;my+=item.y;const gap=(z.r||14)+(item.z.r||14)+8;if(item.distance<gap){if(item.distance>1e-8){const weight=1-item.distance/gap;sx+=(z.x-item.x)/item.distance*weight;sy+=(z.y-item.y)/item.distance*weight;}else sx+=enemies.indexOf(z)<item.rank?-1:1;}}
  const dx=mx/near.length-z.x,dy=my/near.length-z.y,d=Math.hypot(dx,dy),cohesion=playerDistance>180&&d>12?.8:0;
  const vx=x+(d?dx/d*cohesion:0)+sx/near.length*.5,vy=y+(d?dy/d*cohesion:0)+sy/near.length*.5,length=Math.hypot(vx,vy);
@@ -982,6 +1058,7 @@ function tickPrismBoss(dt){
  const b=boss;b.hit=Math.max(0,b.hit-dt);let left=dt,elapsed=0,transitions=0;
  while(left>1e-10&&transitions++<4096){
   const slice=Math.min(left,Math.max(0,b.timer));
+  regroupBoss(b,slice);
   if(b.phase==='approach'){const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy)||1,status=b.stunTime>0?0:b.slowTime>0?.5:1,move=d>260?1:d<160?-.5:0;b.x+=dx/d*b.speed*move*status*slice;b.y+=dy/d*b.speed*move*status*slice;}
   b.timer=Math.max(0,b.timer-slice);left-=slice;elapsed+=slice;if(b.timer>1e-9)break;
   if(b.phase==='approach'){b.phase='tellLaser';sound('laserCharge');b.laserTellDuration=bossTellDuration(b,1.8);b.timer=b.laserTellDuration;const axis=b.turn++%2?'horizontal':'vertical',center=axis==='vertical'?player.x:player.y;for(const offset of [-240,-120,0,120,240])hazards.push({type:'laser',axis,coordinate:center+offset,width:14,delay:elapsed+b.timer,tellDuration:b.timer,life:.8,owner:b});}
@@ -1014,7 +1091,7 @@ function hurtPlayer(amount,sourceX,sourceY,source='contact'){
   if(player.skills.overload&&player.hitCooldowns.overload<=0){player.hitCooldowns.overload=120;player.frenzy=6;toast('SOBRECARGA: CADÊNCIA ×3');}
  }
 
- if(!player.hp){clearGrowth();clearRecoveryDrives();clearReloadPistons();clearMaintenance();clearReloadBlades();clearRivetMatrix();sound('death');state='over';show('Fim da transmissão.','Sobreviveu '+Math.floor(clock)+' s · '+kills+' eliminações. Skills encerradas.','REPETIR CONFIGURAÇÃO');}
+ if(!player.hp){clearGrowth();clearRecoveryDrives();clearReloadPistons();clearMaintenance();clearReloadBlades();clearRivetMatrix();sound('death');state='over';showRunResult();}
 }
 function targets(){return boss&&boss.hp>0?[...enemies,boss]:enemies;}
 let collisionGrid=null;
@@ -1128,7 +1205,7 @@ function damageEnemy(z,damage,source='direct',origin=null){
   if(z===boss){sound('bossDefeat');bossDefeated=true;bossKills++;if(z.id==='scrapper')policeUnlocked=true;bossReward=true;bossChests.push({id:bossKills,bossId:z.id,bossName:z.name,x:z.x,y:z.y});awardBossPart(z.id==='prism'?'coil':z.id);for(const minion of enemies)if(minion.minionOwner===z.id)minion.hp=0;enemies=enemies.filter(minion=>minion.minionOwner!==z.id);hostile=[];hazards=[];effects.push({x:z.x,y:z.y,r:100,life:.6,max:.6,color:'#ffd27c'});releaseCorrosion(z);}
   else{
    if(source==='burn'&&player.specialization==='heatRecovery'&&player.specializationCooldown<=0){healPlayer(1);player.specializationCooldown=2;}if(source==='drone'&&player.specialization==='droneSalvage'&&player.specializationCooldown<=0){healPlayer(1);player.specializationCooldown=1.5;}sound("kill");kills++;gems.push({x:z.x,y:z.y});scrap.push({x:z.x,y:z.y,value:1,life:60});if(kills%REPAIR_CELL.everyKills===0)scrap.push({x:z.x,y:z.y,value:0,repair:REPAIR_CELL.healing,life:60});if(scrap.length>250)scrap=scrap.slice(-250);
-   if(state==='playing'&&source!=='matrix'&&source!=='reloadBlade'&&source!=='reloadPiston'&&source!=='integrityPulse'){if(player.skills.salvage&&++player.killCounter>=20){player.killCounter=0;healPlayer(20);toast('SUCATA: +1 BATERIA');}if(player.skills.killAmmo&&++player.ammoKills>=10){player.ammoKills=0;recoverWeaponAmmo(sourceWeapon(origin),1,'killAmmo');}}
+   if(state==='playing'&&!excludedKillSources.has(source)){if(player.skills.salvage&&++player.killCounter>=20){player.killCounter=0;healPlayer(20);toast('SUCATA: +1 BATERIA');}if(player.skills.killAmmo&&++player.ammoKills>=10){player.ammoKills=0;recoverWeaponAmmo(sourceWeapon(origin),1,'killAmmo');}}
    if(source==='bullet'&&z.slowTime>0&&player.skills.freeze&&player.skills.finisher)explodeAt(z.x,z.y,(origin?.directDamage??player.damage)*.5,70,z,origin);
   }
  }
@@ -1332,7 +1409,7 @@ function drawRivetMatrix(){
  ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.angle);const kick=clock-(m.lastShotAt??-Infinity)<.08?2:0,feeding=clock-(m.lastFeedAt??-Infinity)<.1;ctx.translate(-kick,0);ctx.fillStyle='#101923';ctx.fillRect(-24,-18,48,36);ctx.fillStyle='#c95f43';for(const side of [-1,1]){ctx.fillRect(-19,side*15-2,9,4);ctx.fillRect(9,side*15-2,9,4);}ctx.fillStyle='#07121b';ctx.fillRect(-20,-16,40,32);ctx.fillStyle='#365768';ctx.fillRect(-17,-13,34,26);ctx.fillStyle='#193747';ctx.fillRect(-13,-10,26,20);ctx.strokeStyle='#e8ddc9';ctx.lineWidth=2;ctx.strokeRect(-15,-11,30,22);ctx.strokeStyle='#c95f43';ctx.lineWidth=2;ctx.strokeRect(-7,-9,13,18);
  ctx.fillStyle=feeding?'#ffffff':'#7de7f6';ctx.fillRect(-16,-7,5,14);ctx.fillRect(10,-4,12,8);ctx.strokeStyle='#07121b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(13,-4);ctx.lineTo(18,0);ctx.lineTo(13,4);ctx.stroke();
  const lit=Math.min(8,Math.floor(m.energy/(m.p*.5)));for(let i=0;i<8;i++){ctx.fillStyle=i<lit?(i<4?'#3cc7f4':'#f0b85b'):'#071c2b';ctx.fillRect(-10+i*3,-5,2,10);}ctx.restore();
- ctx.save();ctx.fillStyle='#e7fcff';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText(m.burst?'REBITE '+m.burst.index+'/3':Math.round(m.energy/(2*m.p)*100)+'%',m.x,m.y-22);ctx.restore();
+ ctx.save();ctx.fillStyle='#e7fcff';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText(m.burst?localizedText('REBITE ')+m.burst.index+'/3':Math.round(m.energy/(2*m.p)*100)+'%',m.x,m.y-22);ctx.restore();
 }
 function tickCollimator(dt){
  const device=player.collimator;if(!device)return;
@@ -1348,7 +1425,7 @@ function drawCollimator(){
  ctx.save();ctx.translate(field.x,field.y);ctx.rotate(field.angle||0);ctx.globalAlpha=Math.min(1,field.life/.3);ctx.strokeStyle='#7de7f6';ctx.lineWidth=2;
  for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.arc(0,0,field.r,a+.08,a+Math.PI/3-.08);ctx.strokeStyle='#07121b';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#7de7f6';ctx.lineWidth=2;ctx.stroke();}
  for(const side of [-1,1]){ctx.fillStyle='#294b5e';ctx.fillRect(-10,side*(field.r+4)-4,20,8);ctx.fillStyle='#d4fcff';ctx.fillRect(-6,side*(field.r+4)-2,12,4);}
- ctx.restore();if(field.life>3.4){ctx.save();ctx.fillStyle='#d4fcff';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('TIRO +35%',field.x,field.y-field.r-11);ctx.restore();}
+ ctx.restore();if(field.life>3.4){ctx.save();ctx.fillStyle='#d4fcff';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(localizedText('TIRO +35%'),field.x,field.y-field.r-11);ctx.restore();}
 }
 function emitProjectiles(angle,slot=primaryWeaponState()){
  if(bullets.length>=400)return false;
@@ -1400,7 +1477,30 @@ function segmentDistance(x,y,ax,ay,bx,by){
 }
 function bossTellDuration(b,base){return base*(player.specialization==='threatReader'&&Math.hypot(b.x-player.x,b.y-player.y)<=180?1.2:1);}
 function tickBoss(dt){const b=boss,x=b?.x,y=b?.y,phase=b?.phase;tickBossMotion(dt);if(b&&b===boss&&b.hp>0){globalThis.ScrewEnemyAnimation?.advance(b,x,y);globalThis.ScrewBossVisuals?.advance(b,phase,dt);}}
+// Short encounters keep normal visible movement. After 15 seconds a boss
+// can close the gap in view, but only during approach and never into contact.
+function pursuingBoss(b){return clock-b.spawnTime>=15;}
+function regroupBoss(b,dt){
+ if(b.phase!=='approach'||b.stunTime>0||!(dt>0))return;
+ const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy);
+ const ox=Math.max(camera.x-b.x-b.r,b.x-camera.x-width-b.r,0);
+ const oy=Math.max(camera.y-b.y-b.r,b.y-camera.y-height-b.r,0);
+ if(pursuingBoss(b)&&!ox&&!oy){
+  if(d<=135)return;
+  const speed=Math.min(560,player.speed*2.4);
+  const step=Math.min(d-135,speed*(b.slowTime>0?.5:1)*dt);
+  b.x+=dx/d*step;b.y+=dy/d*step;
+  return;
+ }
+ if(!(ox||oy)||d<=260)return;
+ const edge=d*Math.max(ox/Math.abs(dx||1),oy/Math.abs(dy||1));
+ // Prisma spends only 2.5 of every 7.1 seconds approaching.
+ const pace=(b.id==='prism'?3.2:b.id==='brute'?2:1.6)*player.speed;
+ const step=Math.min(edge,d-260,pace*(b.slowTime>0?.5:1)*dt);
+ b.x+=dx/d*step;b.y+=dy/d*step;
+}
 function tickBossMotion(dt){
+ if(boss&&boss.hp>0&&boss.id!=='prism')regroupBoss(boss,dt);
  if(!boss||boss.hp<=0)return;if(boss.id==='prism'){tickPrismBoss(dt);return;}if(boss.id==='scrapper'||boss.id==='coil'){tickSpecialBoss(dt);return;}const b=boss;b.hit=Math.max(0,b.hit-dt);b.timer-=dt;
  if(b.phase==='approach'){
   const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy)||1;
@@ -1512,7 +1612,7 @@ function tick(dt){
  const packGrid=buildPackGrid();
  for(const z of enemies){
   if(z.hp<=0)continue;z.hit=Math.max(0,z.hit-dt);const playerDistance=Math.hypot(player.x-z.x,player.y-z.y),chase=player.decoy&&commonPursuer(z)?player.decoy:player,dx=chase.x-z.x,dy=chase.y-z.y,d=Math.hypot(dx,dy)||1;
-  if(z.enemyType==='shieldPolice'&&z.shieldHp===0){const oldX=z.x,oldY=z.y;tickPoliceCharge(z,dt);globalThis.ScrewEnemyAnimation?.advance(z,oldX,oldY);if(playerDistance<z.r+14)hurtPlayer(12,z.x,z.y);continue;}
+  if(z.enemyType==='shieldPolice'&&z.shieldHp===0){const oldX=z.x,oldY=z.y;tickPoliceCharge(z,dt);globalThis.ScrewEnemyAnimation?.advance(z,oldX,oldY);checkEnemyContact(z,oldX,oldY);continue;}
   let move=1;
   if(z.enemyType==='expolice'){
    const ideal=245,retreat=170;move=d>ideal?1:d<retreat?-.65:0;z.shotCooldown-=dt;
@@ -1523,7 +1623,7 @@ function tick(dt){
    if(d<560&&z.shotCooldown<=0){fireBossMinion(z,z.minionType==='conductor');z.shotCooldown=z.minionType==='gunner'?2.2:2.8;}
   }
   const status=z.stunTime>0?0:z.slowTime>0?.5:1,speed=z.speed,oldX=z.x,oldY=z.y;const direction=packDirection(z,dx/d,dy/d,playerDistance,packGrid);z.x+=direction.x*speed*move*status*dt;z.y+=direction.y*speed*move*status*dt;globalThis.ScrewEnemyAnimation?.advance(z,oldX,oldY);
-  if(playerDistance<z.r+14)hurtPlayer(12,z.x,z.y);
+  checkEnemyContact(z,oldX,oldY);
  }
  tickBoss(dt);tickHazards(dt);tickDrones(dt);tickSensor(dt);tickRotors(dt);
  if(state==='playing')globalThis.ScrewEnemyCollision.separate(enemies);
@@ -1605,7 +1705,7 @@ ctx.restore();
 // Zombie art is cosmetic; a procedural fallback remains available while the atlas loads.
 function drawEnemyBadge(z,top){
  if(!z.minionType&&!z.minionBadge)return;
- const label=z.minionBadge||z.minionType.toUpperCase(),badgeWidth=label.length*6+10;ctx.fillStyle='#07121b';ctx.fillRect(-badgeWidth/2,top-16,badgeWidth,14);ctx.fillStyle=z.minionColor||'#ffd27c';ctx.fillRect(-badgeWidth/2+1,top-15,badgeWidth-2,12);ctx.fillStyle='#07121b';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(label,0,top-6);
+ const label=localizedText(z.minionBadge||z.minionType.toUpperCase()),badgeWidth=label.length*6+10;ctx.fillStyle='#07121b';ctx.fillRect(-badgeWidth/2,top-16,badgeWidth,14);ctx.fillStyle=z.minionColor||'#ffd27c';ctx.fillRect(-badgeWidth/2+1,top-15,badgeWidth-2,12);ctx.fillStyle='#07121b';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText(label,0,top-6);
 }
 function drawZombie(z,heavy=false){
  heavy=heavy||!!z.heavy;
@@ -1683,7 +1783,7 @@ function drawBossChests(){
   const pulse=.65+Math.sin(clock*3+chest.id)*.2;ctx.save();ctx.translate(Math.round(chest.x),Math.round(chest.y));
   ctx.fillStyle='rgba(255,194,85,.12)';ctx.beginPath();ctx.ellipse(0,12,30,13,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,210,124,'+pulse+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,12,27,12,0,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle='#091522';ctx.fillRect(-20,-14,40,31);ctx.fillStyle='#655134';ctx.fillRect(-17,-11,34,25);ctx.fillStyle='#be9454';ctx.fillRect(-15,-9,30,8);ctx.fillStyle='#ffd27c';ctx.fillRect(-17,-1,34,3);ctx.fillRect(-12,-12,3,25);ctx.fillRect(9,-12,3,25);ctx.fillStyle='#fff1be';ctx.fillRect(-3,-3,6,9);ctx.fillStyle='#201f26';ctx.fillRect(-1,0,2,3);
-  ctx.fillStyle='#fff1be';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText('PEÇA RARA',0,-23);ctx.restore();
+  ctx.fillStyle='#fff1be';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText(localizedText('PEÇA RARA'),0,-23);ctx.restore();
  }
 }
 function drawProjectile(b){
@@ -1725,7 +1825,7 @@ function drawArena(){
 }
 function draw(){
  ctx.fillStyle='#0b1728';ctx.fillRect(0,0,width,height);if(!player)return;
- ctx.save();ctx.translate(-camera.x,-camera.y);drawArena();drawHazards();drawBossChests();if(player.decoy){ctx.strokeStyle='#a8f1ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.decoy.x,player.decoy.y,22,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#a8f1ff';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('ECO',player.decoy.x,player.decoy.y-28);}if(player.markedTarget&&player.markTime>0){const marked=player.markedTarget;ctx.strokeStyle='#ffd27c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(marked.x,marked.y,marked.r+7,0,Math.PI*2);ctx.stroke();}
+ ctx.save();ctx.translate(-camera.x,-camera.y);drawArena();drawHazards();drawBossChests();if(player.decoy){ctx.strokeStyle='#a8f1ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.decoy.x,player.decoy.y,22,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#a8f1ff';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText(localizedText('ECO'),player.decoy.x,player.decoy.y-28);}if(player.markedTarget&&player.markTime>0){const marked=player.markedTarget;ctx.strokeStyle='#ffd27c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(marked.x,marked.y,marked.r+7,0,Math.PI*2);ctx.stroke();}
  for(const piece of scrap){const pulse=.8+Math.sin(clock*5+piece.x*.02)*.2;ctx.save();ctx.translate(Math.round(piece.x),Math.round(piece.y));ctx.globalAlpha=.65+pulse*.35;if(piece.repair){ctx.fillStyle='#153e29';ctx.fillRect(-9,-9,18,18);ctx.fillStyle='#9ff0b8';ctx.fillRect(-6,-2,12,4);ctx.fillRect(-2,-6,4,12);}else{ctx.fillStyle='#3a2d1c';ctx.fillRect(-7,-6,14,12);ctx.fillStyle='#b7833d';ctx.fillRect(-5,-5,10,9);ctx.fillStyle='#ffe09a';ctx.fillRect(-2,-7,4,3);ctx.fillRect(-2,3,4,3);ctx.fillStyle='#f6c45f';ctx.fillRect(-3,-3,6,6);ctx.fillStyle='#4c3920';ctx.fillRect(-1,-2,2,4);}ctx.restore();}
  for(const g of gems){
   ctx.fillStyle='rgba(60,199,244,.22)';ctx.beginPath();ctx.arc(g.x,g.y,14,0,Math.PI*2);ctx.fill();
@@ -1760,3 +1860,5 @@ function draw(){
 }
 function frame(now){window.ScrewAudio?.setScene(document.hidden?null:state==='title'?'menu':(state==='garage'||state==='configuration')?'garage':state==='playing'?'combat':null);window.ScrewAudio?.update();const dt=Math.min((now-last)/1000,.04);last=now;if(state==='playing')tick(dt);if(!['garage','title','configuration'].includes(state))draw();requestAnimationFrame(frame);}
 renderLoadout();requestAnimationFrame(frame);
+
+function localizedText(text){return window.ScrewEnglish?.translate(text)??text;}

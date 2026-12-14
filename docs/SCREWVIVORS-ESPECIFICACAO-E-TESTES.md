@@ -1,5 +1,16 @@
 # Screwvivors 1.0 — especificação de reconstrução e verificação
 
+## Idiomas da BUILD 74
+
+Verificar a alternância entre português e inglês com `node tests/language-browser.cjs`. O teste aceita `GAME_URL` e `CHROME_PATH`. Cobre preferência local, guia, menus, pausa, chefe, oficina, resultados, editor e armazenamento indisponível.
+
+## Atualização das BUILDs 71 e 72
+
+O [contrato atual](contrato-atual.md) detalha a perseguição adicional de chefes totalmente fora da tela. A BUILD 72 acrescenta perseguição visível após 15 segundos de luta. Ambas as alterações só valem na fase de aproximação. Validar com `node tests/boss-pursuit.cjs`. A vitória continua por sobrevivência e o mínimo de três chefes é um critério de teste de builds.
+
+Ao terminar, a tela exibe saldo ganho na tentativa e recordes pessoais. Validar repetição e retorno à garagem com `node tests/run-results.cjs` e persistência com `node tests/profile-lifecycle.cjs`. O início rápido respeita o equipamento selecionado (`node tests/garage-quick.cjs`). A oficina em orientação horizontal tem teste em `tests/touch-workbench-browser.cjs`.
+
+
 **Estado: EM DESENVOLVIMENTO. Este arquivo não declara o projeto terminado.**
 
 Levantamento iniciado em09/11/2026 e revisado em18/11/2026, fuso America/Sao_Paulo. No início deste levantamento, a última publicação confirmada era BUILD59, commit c8164b482ccdbbc116a81d26fe6b14e014eba4f1. A publicação mais recente confirmada é BUILD66, commit64501802af13f6a6e4853de89949b32896d95013. Esta edição descreve a candidata BUILD68 ainda em implementação/validação, não publicada; o histórico Git identifica a revisão que efetivamente a entregou. O número na tela ou no version.json não prova publicação, estabilidade, desempenho, aprovação humana nem aceite dos gates. Os hashes source_hashes registram bytes do workspace; source_text_hashes normaliza somente CRLF→LF para validar também o ZIP Git, que usa LF. Nenhuma outra diferença de conteúdo é normalizada, e o verificador registra a diferença de terminação de linha.
@@ -1255,12 +1266,12 @@ Cada raiz tem três filhos combináveis; não é necessário escolher só um fil
 | range | PROPULSÃO BALÍSTICA | rate | Alcance dos projéteis ×3. | Tamanho das balas ÷1,25. |
 | armor | BLINDAGEM REFORÇADA | Nenhum — raiz | Reduz 2 de dano por golpe; mínimo recebido 1. | Velocidade de movimento dividida por 1,25. |
 | titan | CHASSI TITÂNICO | armor | Vida máxima e atual ×3. Com Blindagem Reforçada, converte3% da vida máxima em dano por projétil, limitado a75% do dano direto. | Velocidade ÷1,5 e tempo de recarga ×1,5. |
-| salvage | BATERIA DE SUCATA | armor | A cada 20 zumbis mortos, recupera uma bateria (20 de vida). | Alcance de coleta ÷1,25. Não ultrapassa a vida máxima. |
+| salvage | BATERIA DE SUCATA | armor | A cada 20 zumbis mortos, recupera uma bateria (20 de vida). Não contam abates por Matriz de Rebites, Lâmina de Recarga, Pistão de Retorno ou Pulso de Integridade. | Alcance de coleta ÷1,25. Não ultrapassa a vida máxima. |
 | regen | OFICINA ESTACIONÁRIA | armor | Após 3 s parado, recupera 2 de vida por segundo. | Dano das balas ÷1,25. Mover interrompe o reparo. |
 | magnet | CAMPO MAGNÉTICO | Nenhum — raiz | Alcance de coleta ×3. |  |
 | xp | PROCESSADOR DE EXPERIÊNCIA | magnet | Experiência por núcleo ×2. | Tempo de recarga ×1,5. |
 | repair | MANUTENÇÃO NA RECARGA | magnet | Recargas recuperam até5 de vida proporcionalmente à munição reposta. | Tempo de recarga ×1,25. Só funciona após gastar munição. |
-| killAmmo | DEPÓSITO AMPLIADO | magnet | Capacidade do carregador ×3; a cada 10 mortes, devolve uma munição. Não repõe munição ao instalar. |  |
+| killAmmo | DEPÓSITO AMPLIADO | magnet | Capacidade do carregador ×3; a cada 10 mortes, devolve uma munição. Não repõe munição ao instalar. Não contam abates por Matriz de Rebites, Lâmina de Recarga, Pistão de Retorno ou Pulso de Integridade. |  |
 | burn | MUNIÇÃO INCENDIÁRIA | Nenhum — raiz | Impactos queimam por 3 s: metade do dano da bala por segundo. Em armas incendiárias, a queimadura ganha mais25%. | Alcance dos projéteis ÷1,25. |
 | thermal | CHOQUE TÉRMICO | burn | Queimadura causa dano ×3 enquanto o alvo está resfriado. | Dano direto das balas ÷1,5. Exige resfriar o alvo. |
 | ignition | FORNALHA | burn | Duração da queimadura ×3. | Tempo de recarga ×1,5. |
@@ -1430,15 +1441,11 @@ Receitas são recomendações de equipamento e prioridade entre escolhas realmen
 
 #### Rede de Plasma — `rede-de-plasma`
 
-- Equipamento: volt + tesla; reforja preferida `tesla-branchCoil`.
-- Oito módulos, em ordem: `shock`, `damage`, `burn`, `blast`, `conductivity`, `freeze`, `pierce`, `stun`.
-- Núcleo: `shock`, `damage`, `burn`, `blast`.
-- Protocolo: `extraFork`. Gambiarras: `pulseCoil`, `triggerRegulator`, `spareBattery`. Experimentos: `unstableLens`, `volatileReactor`.
-- Motor: O VOLT fortalece descargas; fogo persiste enquanto perfuração, eletricidade e explosões distribuem dano por grupos.
-- Força: Dano distribuído, alcance elétrico e interrupção de movimento.
-- Fraqueza: Menos vida e vários custos de dano direto; perde eficiência contra um alvo isolado.
-- Uso: Acerte a borda de grupos compactos. Mantenha caminhos de fuga e evite entrar no centro para buscar mais alvos.
-- Evitar: Descargas secundárias não devem iniciar uma recursão infinita de explosões.; Paralisar movimento não cancela um ataque já programado.
+- A BUILD 73 combina VOLT e Carabina Tesla.
+- O núcleo mantém `shock`, `damage`, `burn` e `blast`. Depois, priorizar `bossHunter`, `rate`, `freeze` e `pierce`.
+- No nível 20, combinar Recuperação de Carga (`chargeRecovery`) com Bobina Concentrada (`tesla-focusedCoil`).
+- Cada seis alvos eletrocutados podem repor uma munição. A bobina concentra dano em troca de um alvo a menos e maior intervalo entre disparos.
+- Caça-Titãs aumenta o dano contra chefes, com alcance menor. Usar a perfuração para alinhar a horda, manter distância das faixas de laser e aproveitar a aproximação dos chefes.
 
 #### Demolição de Campo — `demolicao-de-campo`
 
@@ -2770,9 +2777,9 @@ Em altura até 520 e largura acima de 700, logo máximo 390 e margem lateral 6vw
 
 #### Garagem
 
-Cabeçalho identifica Dr. Biruta/GARAGEM 01, botão ← MENU e título “Prepare a próxima tentativa”. Banco de parafusos/peças fica visível antes da compra. A área principal separa seleção de chassi, seleção de arma e resumo do equipamento. São seis chassis em grade de duas colunas, com retrato, nome, seleção e passiva explicada; doze opções de arma com nome e atributos relevantes. Mostrar arma primária e slots auxiliares 2/3, custo, saldo, feedback de compra e descrição da reforja. Selecionar um projeto de build deve deixar claro que ele equipa/guia uma receita, sem conceder gratuitamente todos os aprimoramentos.
+Cabeçalho identifica Dr. Biruta/GARAGEM 01, botão ← MENU e título “Monte seu robô”. O resumo no topo mostra o equipamento atual. JOGAR AGORA inicia a incursão com essa seleção. Antes da compra da escopeta, a dica mostra quantos parafusos faltam ou avisa que o saldo já é suficiente. Banco de parafusos/peças fica visível antes da compra. A área principal separa seleção de chassi, seleção de arma e resumo do equipamento. São seis chassis em grade de duas colunas, com retrato, nome, seleção e passiva explicada; doze opções de arma com nome e atributos relevantes. Mostrar arma primária e slots auxiliares 2/3, custo, saldo, feedback de compra e descrição da reforja. Selecionar um projeto de build deve deixar claro que ele equipa/guia uma receita, sem conceder gratuitamente todos os aprimoramentos.
 
-No desktop, usar painéis azul escuro, títulos claros, destaque ciano para selecionado e ouro apenas para recursos/raridade. Retrato inteiro deve caber, com pés visíveis, sem esticar a proporção. A descrição acompanha a seleção imediatamente; o CTA CONFIGURAR INCURSÃO fica após o resumo. Manual de campo ao fim. A captura de garagem vista é uma imagem de página completa alta: ela demonstra organização, não que todo conteúdo cabe em 900 px. A garagem precisa rolar.
+No desktop, usar painéis azul escuro, títulos claros, destaque ciano para selecionado e ouro apenas para recursos/raridade. Retrato inteiro deve caber, com pés visíveis, sem esticar a proporção. A descrição acompanha a seleção imediatamente; CONFIGURAR INCURSÃO fica após as opções de reforja e permite revisar as regras e ajustar o áudio. Manual de campo ao fim. A captura de garagem vista é uma imagem de página completa alta: ela demonstra organização, não que todo conteúdo cabe em 900 px. A garagem precisa rolar.
 
 Em 740×360, preservar a ordem robô → arma → auxiliares → custos → CTA; a leitura é vertical com rolagem, não reduzir doze armas a ícones sem legenda. Sem posição absoluta que cubra a lista com o CTA. Valores exatos de todas as colunas/alturas da garagem não foram consolidados neste fragmento; reconstruir pelo fluxo descrito e validar as duas dimensões.
 

@@ -395,9 +395,15 @@
       matrixButton.hidden = !next;
     }
 
+    // Each new selection should open at its benefit, even after scrolling the tree.
+    const detail = global.document.getElementById?.("module-detail");
+    const detailObserver = detail && new global.MutationObserver(() => { detail.scrollTop = 0; });
+    detailObserver?.observe(detail, { childList: true });
+
     function destroy() {
       if (destroyed || destroying) return;
       destroying = true;
+      detailObserver?.disconnect();
       cancelAll();
       enabled = false;
       layer.remove();

@@ -237,3 +237,51 @@
   #combat.touch-active .combat-notices { right: 8px; width: 152px; max-width: 152px; }
   #combat.touch-active .salvage-hint { right: 8px; max-width: 152px; }
 }
+
+/* Keep the cards, their details and the install action within thumb reach. */
+@media (orientation: landscape) and (max-height: 480px) {
+  #combat.touch-active #pause {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0;
+  }
+  #combat.touch-active #pause[aria-label^="Continuar"] { font-size: 16px; }
+  #combat.touch-active #pause:not([aria-label^="Continuar"])::after {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 15px;
+    border-inline: 4px solid currentColor;
+    box-sizing: content-box;
+  }
+  #combat.touch-active #overlay:has(#module-workbench:not([hidden])) {
+    padding: 8px 16px;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  #combat.touch-active #overlay:has(#module-workbench:not([hidden])) :is(#eyebrow,#description),
+  #combat.touch-active .module-option small { display: none; }
+  #combat.touch-active #module-workbench {
+    gap: 8px;
+    margin: 0 auto;
+  }
+  #combat.touch-active .module-option {
+    flex-direction: row;
+    min-height: 54px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  #combat.touch-active .module-option img { width: 30px; height: 30px; }
+  #combat.touch-active .module-option strong { font-size: 11px; line-height: 1.25; }
+  #combat.touch-active #module-detail {
+    max-height: max(110px, 100dvh - 234px);
+    overflow-y: auto;
+    touch-action: pan-y;
+    padding: 10px 14px;
+    gap: 14px;
+  }
+  #combat.touch-active #confirm-upgrade {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+}

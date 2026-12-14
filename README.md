@@ -1,10 +1,12 @@
-# Screwvivors — BUILD 70 · desenvolvimento
+# Screwvivors — BUILD 74 · desenvolvimento
 
-Gambiarras do Biruta agora aparecem somente no nível20 e combinam robô e armas numa única instalação. Os antigos bônus3/6/9, a oferta do nível10 e os experimentos instáveis foram removidos. [Regras e testes](docs/gambiarras-nivel20.md).
+**English** — Extract the entire ZIP, open `index.html`, select **English** in the upper-right corner and choose **Open garage → Play now**. You can also change language in Run settings or while paused.
+
+**Português** — Troque o idioma no canto superior direito do menu, na configuração da incursão ou na pausa. O navegador guarda a preferência separadamente do progresso quando o armazenamento local está disponível.
 
 Sobreviva por 20 minutos numa cidade industrial, pilote um robô com seu gato e transforme sucata em uma build de combate. Jogo 2D para navegador, com mira e disparo manuais, feito em HTML, CSS e JavaScript.
 
-**[Baixar o jogo — BUILD70](https://github.com/vbg16/robots-zombies/releases/tag/build70-dev)** · **[Documentação](docs/README.md)** · **[Reportar problema](https://github.com/vbg16/robots-zombies/issues/new/choose)**
+**[Versão anterior — BUILD70](https://github.com/vbg16/robots-zombies/releases/tag/build70-dev)** · **[Documentação](docs/README.md)** · **[Reportar problema](https://github.com/vbg16/robots-zombies/issues/new/choose)**
 
 [![Verificação automática](https://github.com/vbg16/robots-zombies/actions/workflows/verify.yml/badge.svg)](https://github.com/vbg16/robots-zombies/actions/workflows/verify.yml)
 
@@ -16,10 +18,10 @@ Sobreviva por 20 minutos numa cidade industrial, pilote um robô com seu gato e 
 
 ## Jogar
 
-1. Abra a [release BUILD70](https://github.com/vbg16/robots-zombies/releases/tag/build70-dev) e baixe **Screwvivors-BUILD70-jogo.zip**.
+1. Use o arquivo **Screwvivors-74.zip** da candidata local ou abra o projeto diretamente.
 2. Extraia o ZIP inteiro para uma pasta nova.
 3. Abra **index.html** no navegador. O jogo e o editor funcionam offline.
-4. Na garagem, escolha o chassi e as armas; depois use **Configurar incursão → Iniciar incursão**.
+4. Na garagem, escolha o chassi e as armas. Use **Jogar agora** ou **Configurar incursão → Iniciar incursão** para ajustar o som.
 
 No celular, jogue **na horizontal** com os dois direcionais de toque. Girar para retrato pausa; voltar para horizontal exige continuar manualmente. O áudio começa após um gesto; há controles separados de música e efeitos.
 
@@ -87,3 +89,15 @@ O jogo não exige instalação de pacotes ou servidor. Para trabalhar com servid
 | `codex/publico` | Candidata histórica separada, ainda sem promoção aprovada. |
 
 Releases de desenvolvimento são **pré-lançamentos** e identificam o commit do jogo distribuído. CI aprovado não significa jogo concluído nem promoção automática do público. [Regras de canais e publicação](docs/canais-e-lancamentos.md).
+
+
+## Pacotes para teste
+
+Gere as duas edições a partir do mesmo commit. O pacote Beta inclui o catálogo oficial e ignora alterações locais de habilidades. O de desenvolvimento mantém o editor. Ambos têm um link para relatar bugs pelo GitHub.
+
+```sh
+python3 tools/package-game.py --ref HEAD --beta --output outputs/Screwvivors-Beta.zip
+python3 tools/package-game.py --ref HEAD --output outputs/Screwvivors-Dev.zip
+```
+
+Distribua somente o conteúdo da edição Beta em uma pasta limpa. Ao atualizar um servidor, remova os arquivos antigos do editor e invalide o cache. O jogo roda no navegador, por isso o pacote não garante integridade contra alterações manuais do cliente.

@@ -39,6 +39,14 @@ jobs:
           node tests/gambiarras.cjs
           node tests/weapon-evolution.cjs
           node tests/enemy-collision.cjs
+          node tests/enemy-contact.cjs
+          node tests/kill-rewards.cjs
+          node tests/garage-quick.cjs
+          node tests/profile-lifecycle.cjs
+          node tests/run-results.cjs
+          node tests/boss-pursuit.cjs
+          node tests/advanced-loadout.cjs
+          node tests/laser-pilot.cjs
           node tests/horde-director.cjs
           node tests/weapon-state.cjs
           node tests/balance-panel.cjs

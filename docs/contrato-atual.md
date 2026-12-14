@@ -1,4 +1,22 @@
-# Contrato vigente — Screwvivors BUILD 70
+# Contrato vigente — Screwvivors BUILD 74
+
+## Idioma na BUILD 74
+
+O jogo abre em português por padrão. O seletor no menu, na configuração da incursão, na pausa e no editor permite mudar para inglês ou voltar ao português. A preferência usa a chave local `screwvivors.language`. Sem armazenamento disponível, vale durante a sessão na página. A troca não reinicia a incursão nem altera as compras. Textos digitados pelo jogador e identificadores técnicos de exportação mantêm os valores originais.
+
+## Rede de Plasma na BUILD 73
+
+O projeto mantém VOLT, Carabina Tesla e as quatro habilidades centrais. O roteiro prioriza Caça-Titãs e Overdrive no lugar de Condutividade e Curto-Circuito. A montagem recomendada combina Recuperação de Carga e Bobina Concentrada. O jogador continua livre para escolher as melhorias oferecidas.
+
+## Perseguição da BUILD 72
+
+Após 15 segundos de luta, o chefe visível passa a encurtar a distância na fase de aproximação. A velocidade adicional é 2,4 vezes a do robô até o limite de 560 px/s. O deslocamento adicional para a 135 px, respeita lentidão e atordoamento e cessa ao começar o aviso de ataque. O painel identifica a perseguição. Fora da tela permanece a recuperação de distância da BUILD 71.
+
+## Incursão e resultados da BUILD 71
+
+A vitória continua exigindo sobreviver até 00:00. A garagem permite entrar diretamente com a seleção atual. Ao encerrar a tentativa, o painel mostra tempo, nível, eliminações, chefes e recursos obtidos. Os máximos de tempo, eliminações e chefes são independentes e ficam separados do inventário.
+
+Para evitar que o jogador deixe o chefe para trás indefinidamente, há um deslocamento adicional durante a aproximação inteiramente fora da tela. Ele cessa na borda ou a 260 px do jogador. Por segundo, usa a velocidade do jogador multiplicada por 2 para o Brutamontes, 1,6 para o Sucateiro e a Bobina e 3,2 para o Prisma. Congelamento parcial reduz o deslocamento à metade e atordoamento o interrompe. Avisos e fases de ataque mantêm a duração original.
 
 ## Progressão vigente — BUILD70
 

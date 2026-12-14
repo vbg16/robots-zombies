@@ -22,7 +22,7 @@ assert.equal(JSON.stringify(api.load()),JSON.stringify(migrated),'applied old se
 assert.equal(api.save(migrated).ok,true);
 assert.equal(JSON.parse(storage.get(api.storageKey)).catalogRevision,8);
 assert.equal(JSON.stringify(api.load()),JSON.stringify(migrated),'loading migrated settings is idempotent');
-console.log('BUILD39 migration passed: edited values, all54 IDs, thirty-two additions and custom ID/reference collisions.');
+console.log('BUILD39 migration passed: edited values, all 54 IDs, catalog additions and custom ID/reference collisions.');
 const v42=JSON.parse(fs.readFileSync('tests/fixtures/balance-catalog-v42.json','utf8'));assert.equal(v42.length,70);
 v42[0].name='Edição BUILD42';v42[0].effects[0].value=2.4;
 const customFuse=JSON.parse(JSON.stringify(v42.find(s=>s.id==='damage')));Object.assign(customFuse,{id:'corrosionFuse',name:'Fusível personalizado antigo',condition:'',prerequisites:[]});
@@ -33,7 +33,7 @@ assert.equal(upgraded.find(s=>s.id==='custom-corrosionFuse').name,'Fusível pers
 assert.deepEqual(Array.from(upgraded.find(s=>s.id==='follow-fuse').prerequisites),['custom-corrosionFuse']);
 assert.equal(upgraded.find(s=>s.id==='corrosionFuse').name,'INICIADOR RÁPIDO');
 assert.equal(api.save(upgraded).ok,true);assert.equal(JSON.parse(storage.get(api.storageKey)).catalogRevision,8);assert.equal(JSON.stringify(api.load()),JSON.stringify(upgraded));
-console.log('BUILD42 migration passed: all70 modules, edits, sixteen additions and empty-condition custom collision preserved.');
+console.log('BUILD42 migration passed: all 70 modules, edits, catalog additions and empty-condition custom collision preserved.');
 const v43=JSON.parse(fs.readFileSync('tests/fixtures/balance-catalog-v43.json','utf8'));assert.equal(v43.length,74);
 v43.find(s=>s.id==='corrosionFuse').effects[0].value=.3;
 const oldRange=JSON.parse(JSON.stringify(v43[0]));Object.assign(oldRange,{id:'sensorRange',name:'Sensor personalizado antigo',condition:'',prerequisites:[]});

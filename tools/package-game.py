@@ -1,7 +1,7 @@
 """Package only offline runtime files from an immutable Git commit.
 
 No working-tree gameplay changes enter a release. Evidence and source history stay
-in the repository; the downloadable game contains its editor and all local assets.
+in the repository; the beta omits the editor and uses the official catalog.
 """
 import argparse
 import hashlib
@@ -44,10 +44,41 @@ def entry(z, name, data, records):
     records.append({'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
 
 
+def without_editor(text, marker, replacement=''):
+    start, end = (f'/* {marker}:{part} */' for part in ('start', 'end'))
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise ValueError('Missing or duplicate build markers: ' + marker)
+    before, rest = text.split(start)
+    return before + replacement + rest.split(end)[1]
+
+
+def beta_entry(name, data, version):
+    """Derive the tester package from the same frozen sources as development."""
+    if name == 'version.json':
+        return (json.dumps(version, indent=2) + '\n').encode()
+    if name not in ('index.html', 'app-loader.js', 'balance.js'):
+        return data
+    text = data.decode()
+    if name == 'index.html':
+        text = re.sub(r'<a id="open-skills-panel"[^>]*>[^<]*</a>', '', text)
+        text = text.replace('<script src="en-editor.js"></script>', '')
+        text = text.replace(' · DESENVOLVIMENTO', ' · BETA')
+    elif name == 'app-loader.js':
+        text = without_editor(text, 'editor-only')
+    else:
+        text = without_editor(text, 'editor-only', 'function load(){return clone(defaults);}')
+        text = without_editor(text, 'editor-api')
+    if any(token in text for token in ('painel=skills', 'skills-panel', 'en-editor.js',
+                                       'screwvivors.balance.', 'localStorage', 'CONFIGURAR SKILLS')):
+        raise ValueError('Editor dependency in beta: ' + name)
+    return text.encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ref', default='HEAD', help='Git commit/ref to package; never reads uncommitted gameplay')
     parser.add_argument('--output', required=True, type=Path, help='New ZIP path; existing evidence is never overwritten')
+    parser.add_argument('--beta', action='store_true', help='Player ZIP without the balance editor')
     args = parser.parse_args()
     commit = git('rev-parse', '--verify', '--end-of-options', args.ref + '^{commit}').decode().strip()
     if not re.fullmatch(r'[0-9a-f]{40,64}', commit):
@@ -58,6 +89,12 @@ def main():
     required = {'index.html', 'game.js', 'version.json', 'app-loader.js', 'tools/skills-panel/panel.js'}
     if not required.issubset(selected):
         raise ValueError('Missing runtime entry points')
+    if args.beta:
+        version = dict(build=version['build'], channel='beta', status='testing', publicApproved=False)
+        selected = [n for n in selected if n not in {'painel-skills.html', 'en-editor.js'}
+                    and not n.startswith('tools/skills-panel/')]
+        if 'balance.js' not in selected:
+            raise ValueError('Missing official balance')
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     partial = output.with_suffix(output.suffix + '.partial')
@@ -73,7 +110,10 @@ def main():
                         continue
                     if not item.isfile() or item.name not in selected or '..' in PurePosixPath(item.name).parts:
                         raise ValueError('Unexpected archive member: ' + item.name)
-                    entry(z, item.name, source.extractfile(item).read(), records)
+                    data = source.extractfile(item).read()
+                    if args.beta:
+                        data = beta_entry(item.name, data, version)
+                    entry(z, item.name, data, records)
             if proc.wait() != 0:
                 raise RuntimeError('git archive failed')
             if {r['path'] for r in records} != set(selected):
@@ -81,16 +121,25 @@ def main():
             help_text = (
                 f'SCREWVIVORS - BUILD {version["build"]}\n'
                 f'Canal: {version["channel"]} | Commit: {commit}\n\n'
+                'Extract the entire ZIP and open index.html. Choose English in the top right.\n'
+                'Open garage > Play now. Move with WASD or arrows, aim with the mouse, hold left click to fire.\n'
+                'R reloads, P/Esc pauses. On mobile, use landscape mode and both touch sticks.\n\n'
                 'Extraia o ZIP inteiro e abra index.html no navegador.\n'
                 'No celular, use a horizontal. O audio inicia depois de um gesto.\n'
                 'PC: WASD/setas, mouse para mirar, segurar clique para atirar, R para recarregar.\n'
                 'P/Esc pausa; Espaco usa o propulsor depois de adquirir a melhoria.\n'
-                'O menu CONFIGURAR SKILLS abre o editor incluido neste pacote.\n\n'
-                'Versao de desenvolvimento: nao representa aprovacao de lancamento publico.\n'
-                'Codigo, testes, bot e evidencias completos:\n'
-                'https://github.com/vbg16/robots-zombies\n'
-            ).encode('utf-8')
-            entry(z, 'LEIA-ME.txt', help_text, records)
+                'Report bugs from the main menu. / Relate bugs pelo menu principal.\n'
+            )
+            if args.beta:
+                help_text += 'BETA - Official balance / Balanceamento oficial.\n'
+            else:
+                help_text += (
+                    'O menu CONFIGURAR SKILLS abre o editor incluido neste pacote.\n\n'
+                    'Versao de desenvolvimento: nao representa aprovacao de lancamento publico.\n'
+                    'Projeto de origem (a versao online pode ser anterior):\n'
+                    'https://github.com/vbg16/robots-zombies\n'
+                )
+            entry(z, 'LEIA-ME.txt', help_text.encode('utf-8'), records)
             manifest = {'packageFormat': 1, 'build': version['build'], 'channel': version['channel'], 'sourceCommit': commit, 'files': records}
             info = zipfile.ZipInfo('BUILD-MANIFEST.json', date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED

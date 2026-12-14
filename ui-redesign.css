@@ -237,3 +237,65 @@ body:has(#run-config:not([hidden])) main{width:100%;height:auto;min-height:100dv
 #overlay[data-mode="gambiarra"] #choices{display:block;overflow-y:auto;max-height:68dvh;width:100%;padding:8px;}
 .gambiarra-builder{display:grid;gap:20px;width:100%;}.gambiarra-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}.gambiarra-group h3{grid-column:1/-1;margin:4px 0;color:#ffd27c;}.gambiarra-option{width:100%;min-height:150px;text-align:left;}.gambiarra-option[aria-pressed="true"]{border:2px solid #ffd27c;box-shadow:inset 0 0 0 1px #ffd27c;background:#253d46;}.gambiarra-actions{display:flex;flex-wrap:wrap;gap:12px;padding:20px 0;}.gambiarra-actions button{flex:1;padding:16px;}.gambiarra-actions button:disabled{opacity:.45;cursor:not-allowed;}
 @media(max-height:500px){#overlay[data-mode="gambiarra"] #choices{max-height:59dvh;}.gambiarra-option{min-height:130px;}}
+
+/* Garagem */
+#garage .garage-ready {
+ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+ gap:14px; margin:18px 0 12px; padding:16px 20px;
+ background:linear-gradient(105deg,#16394c,#0a1927); border-left:3px solid #63dcff;
+}
+#garage .garage-ready small {color:#89e6ff; font:700 12px monospace; letter-spacing:1px}
+#garage #loadout {margin:5px 0 0; color:#fff; font-size:18px; font-weight:700}
+#garage .garage-tip {font-size:15px; line-height:1.5; color:#d2e4ef; margin:8px 0 14px}
+#garage :is(.weapon-options,.robot-options) button {font-size:12px; line-height:1.35; overflow-wrap:anywhere}
+#garage :is(.weapon-options,.robot-options) button small,
+#garage .resource-bank :is(small,span) {font-size:12px; line-height:1.4}
+#garage :is(.weapon-options,.robot-options) [aria-pressed=true] small {color:#a0eeff}
+@media(max-width:600px) {
+ #garage #quick-deploy {width:100%}
+ #garage .garage-ready {padding:12px}
+}
+
+/* End-of-run report */
+#overlay:is([data-mode="won"],[data-mode="over"]){
+ --signal:#7cf0ca;display:grid;grid-template-columns:repeat(2,minmax(0,336px));align-content:safe center;justify-content:center;justify-items:stretch;
+ gap:10px 12px;padding:clamp(12px,4vh,48px) 16px;overflow:auto;
+ background:radial-gradient(ellipse at 50% 0%,#12444bea,transparent 70%),#06111cf5;
+}
+#overlay[data-mode="over"]{--signal:#ffa78e;background:radial-gradient(ellipse at 50% 0%,#492734ed,transparent 68%),#06111cf5}
+#overlay:is([data-mode="won"],[data-mode="over"])>:is(#heading,#eyebrow,#description,#run-result){grid-column:1/-1;margin:0}
+#overlay:is([data-mode="won"],[data-mode="over"]) #eyebrow{font:700 11px/1.4 monospace;letter-spacing:2px;color:var(--signal)}
+#overlay:is([data-mode="won"],[data-mode="over"]) #heading{font-size:clamp(23px,5vw,46px);line-height:1.1;letter-spacing:-.035em;color:#f7fbff}
+#overlay:is([data-mode="won"],[data-mode="over"]) #description{font:12px/1.45 monospace;color:#bed3e3;max-width:none}
+#overlay:is([data-mode="won"],[data-mode="over"]) #choices{display:none}
+#overlay:is([data-mode="won"],[data-mode="over"])>:is(#start,#return-garage){width:100%;margin:0;min-height:46px;padding:10px;font-size:12px}
+#run-result{border:1px solid #385164;border-top:3px solid var(--signal);background:#091827ed;border-radius:6px;padding:16px;font:13px/1.5 monospace;color:#c3d6e5;margin-block:6px}
+.result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:8px}
+.result-cell dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.result-cell dd{margin:0;font:bold clamp(21px,4vw,34px)/1.4 monospace;color:#fff}
+.result-cell:first-child dd,.result-new{color:var(--signal)}
+.result-loot{margin:12px 0;padding:10px;background:#f3b54110;border:1px solid #ffca653b;color:#ffda92;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;font-size:12px}
+.result-new,.result-warning{margin-top:4px;font-weight:bold}
+.result-warning{color:#ffb69a}
+@media(max-width:510px){
+ .result-stats{grid-template-columns:repeat(2,1fr)}
+ #overlay:is([data-mode="won"],[data-mode="over"])>:is(#start,#return-garage){grid-column:1/-1}
+}
+@media(max-height:490px){
+ #overlay:is([data-mode="won"],[data-mode="over"]){padding:8px 14px;gap:4px 10px}
+ #overlay:is([data-mode="won"],[data-mode="over"]) #heading{font-size:23px}
+ #run-result{padding:7px;font-size:11px}
+ .result-cell dd{font-size:20px}
+ .result-loot{margin:5px 0;padding:4px;font-size:11px}
+}
+
+.language-picker {display:inline-flex;align-items:center;gap:6px;padding:0 10px;background:#081924ed;color:#82e1ff;border:1px solid #4e849c;border-radius:5px}
+.language-picker select {appearance:auto;background:#081924;color:#e2f8ff;border:0;font:600 14px/1.4 system-ui;cursor:pointer;min-height:42px;padding:0 4px}
+.language-picker:focus-within {outline:2px solid #85e7ff;outline-offset:3px}
+#title-screen>.language-picker {position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
+#overlay:not([data-mode="paused"]) .language-picker {display:none}
+#run-config .language-picker,#overlay .language-picker {margin:8px auto}
+html:lang(en) [data-guide-recommended="true"]::after {content:'GUIDE'}
+html:lang(en) #choices button[data-skill]::before {content:'MODULE / INSTALL'}
+html:lang(en) #choices button:is([data-skill="repair"],[data-skill="salvage"],[data-skill="regen"])::before {content:'MAINTENANCE / INSTALL'}
+html:lang(en) #choices button:is([data-skill="blast"],[data-skill="burn"],[data-skill="damage"])::before {content:'COMBAT / INSTALL'}

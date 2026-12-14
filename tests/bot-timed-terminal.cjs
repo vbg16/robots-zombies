@@ -11,6 +11,12 @@ pw.chromium.launch=async function(...args){
   const context=await originalContext(...contextArgs),originalPage=context.newPage.bind(context);
   context.newPage=async()=>{
    const page=await originalPage(),evaluate=page.evaluate.bind(page);let injected=false;
+   if(process.env.GAME_URL){
+    const url=new URL(process.env.GAME_URL);
+    assert.ok(['127.0.0.1','localhost'].includes(url.hostname)&&url.protocol==='http:');
+    const goto=page.goto.bind(page);
+    page.goto=(_,options)=>goto(url.href,options);
+   }
    page.evaluate=async(fn,arg)=>{
     if(!injected&&typeof fn==='function'&&fn.toString().includes('for(let i=0;i<batch')){
      injected=true;injections++;await evaluate(()=>{clock=1199.99;player.inv=1e6;});

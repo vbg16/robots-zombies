@@ -153,12 +153,17 @@ run("boss.timer=0;tickBoss(.01)");assert.equal(run('boss.phase'),'dash');
 run("boss.phase='approach';boss.turn=1;boss.timer=0;tickBoss(.01)");assert.equal(run('boss.phase'),'tellVolley');assert.equal(run('hostile.length'),0);
 run("boss.timer=0;tickBoss(.01)");assert.equal(run('hostile.length'),12,'volley only after warning');
 run("boss.x=player.x+300;boss.y=player.y;player.hp=50;damageEnemy(boss,10000);tick(.01)");
-assert.equal(run('bossDefeated'),true);assert.equal(run('state'),'playing','boss loot waits on the ground');assert.equal(run('bossChests.length'),1);run('offerExperiment()');assert.equal(run('state'),'experiment');assert.equal(run('player.hp'),70);assert.equal(run('hostile.length'),0);assert.equal(elements.get('description').textContent.includes('experimento temporário'),true,'fallback explains the temporary reward');assert.equal(elements.get('description').textContent.includes('Peça permanente'),true,'boss offer distinguishes the saved part from its temporary choice');assert.equal(elements.get('choices').children.at(-1)['aria-keyshortcuts'],'R','experiment refusal advertises its keyboard shortcut');assert.equal(elements.get('choices').children.at(-1).textContent,'RECUSAR E CONTINUAR [R]');
-assert.equal(run('bossReward'),false,'reward delivered once');assert.equal(run('offeredExperiments.length'),3);assert.equal(run('new Set(offeredExperiments.map(item=>item.id)).size'),3,'boss presents three distinct experiments');assert.ok(run('offeredExperiments.every(item=>item.cost&&item.benefit)'),'each experiment states a cost and benefit');
-const experimentId=run('offeredExperiments[0].id'),experimentVersion=run('offerVersion'),beforeExperiment={damage:run('player.damage'),rate:run('player.rate'),speed:run('player.speed'),armor:run('player.armor'),maxHp:run('player.maxHp'),hp:run('player.hp'),magnet:run('player.magnet'),reload:run('player.reloadMult'),projectileSpeed:run('player.projectileSpeed'),projectileSize:run('player.projectileSize')};
-fire('window:keydown',{key:'1',repeat:false,preventDefault(){}});assert.equal(run('state'),'playing','number key selects boss experiment');assert.equal(focusedElement,'pause','keyboard focus returns to a visible control after selecting an experiment');assert.equal(run(`player.experiments.has('${experimentId}')`),true);assert.equal(run(`chooseExperiment('${experimentId}',${experimentVersion})`),false,'stale boss experiment cannot be repeated');
-if(experimentId==='volatileReactor'){assert.equal(run('player.damage'),beforeExperiment.damage*1.35);assert.equal(run('player.rate'),beforeExperiment.rate*1.15);}else if(experimentId==='unstableLens'){assert.equal(run('player.projectileSpeed'),beforeExperiment.projectileSpeed*1.5);assert.equal(run('player.projectileSize'),beforeExperiment.projectileSize*1.5);assert.equal(run('player.speed'),beforeExperiment.speed*.85);}else if(experimentId==='lithiumPack'){assert.equal(run('player.maxHp'),beforeExperiment.maxHp+30);assert.equal(run('player.hp'),beforeExperiment.hp+30);assert.equal(run('player.armor'),beforeExperiment.armor-1);}else if(experimentId==='scrapCatalyst'){assert.equal(run('player.magnet'),beforeExperiment.magnet*2);assert.equal(run('player.reloadMult'),beforeExperiment.reload*1.5);}else if(experimentId==='blastCondenser'){assert.equal(run('player.damage'),beforeExperiment.damage*1.5);assert.equal(run('player.rate'),beforeExperiment.rate*1.35);}else if(experimentId==='nervousServo'){assert.equal(run('player.speed'),beforeExperiment.speed*1.35);assert.equal(run('player.armor'),beforeExperiment.armor-1);}
-run("globalThis.rewardVersion=offerVersion;bossReward=true;tick(.01);offerExperiment()");assert.equal(run('state'),'experiment');assert.equal(run(`offeredExperiments.some(item=>item.id==='${experimentId}')`),false,'selected experiment does not reappear in this attempt');elements.get('choices').children.at(-1).onclick();assert.equal(run('state'),'playing');assert.equal(focusedElement,'pause','focus returns to a visible control after button refusal');assert.equal(run('player.experiments.size'),1,'declining does not add an experiment');assert.equal(Object.hasOwn(JSON.parse(storage.get('screwvivors.profile.v1')),'experiments'),false,'temporary experiments are excluded from the persistent profile');
+assert.equal(run('bossDefeated'),true);assert.equal(run('state'),'playing','boss loot waits on the ground');assert.equal(run('bossChests.length'),1);run('offerExperiment()');assert.equal(run('state'),'reward');assert.equal(run('player.hp'),70);assert.equal(run('hostile.length'),0);
+assert.equal(run('bossReward'),false);assert.equal(run('offeredSkills.length'),3);assert.equal(run('new Set(offeredSkills.map(s=>s.id)).size'),3);
+assert.match(elements.get('description').textContent,/módulo de recompensa/);
+const rewardId=run('offeredSkills[0].id'),rewardVersion=run('offerVersion');
+fire('window:keydown',{key:'1',repeat:false,preventDefault(){}});assert.equal(run('state'),'reward');
+fire('window:keydown',{key:'Enter',repeat:false,preventDefault(){}});assert.equal(run('state'),'playing');
+assert.equal(run(`chooseSkill('${rewardId}',${rewardVersion})`),false,'stale boss reward cannot be repeated');
+run("offerExperiment()");const savedSkills=run('JSON.stringify(player.skills)');
+elements.get('choices').children.at(-1).onclick();assert.equal(run('JSON.stringify(player.skills)'),savedSkills);
+assert.equal(Object.hasOwn(JSON.parse(storage.get('screwvivors.profile.v1')),'skills'),false);
+
 assert.equal(run('state'),'playing');
 run("pause();globalThis.frozenTime=clock;tick(1)");assert.equal(run('clock'),run('frozenTime'),'pause freezes simulation');
 run("openGarage();selectWeapon('shotgun');reset()");assert.equal(run('bossSpawned'),false);assert.equal(run('bossDefeated'),false);assert.equal(run('runWeapon.id'),'shotgun');assert.equal(run('player.hp'),100);assert.equal(run('player.experiments.size'),0,'boss experiments are cleared on retry');
@@ -171,10 +176,8 @@ for(let i=0;i<38000;i++){
   run("{aim={x:width/2+100,y:height/2,active:true};const ts=targets().filter(t=>t.hp>0);if(ts.length){const t=ts.reduce((a,b)=>(a.x-player.x)**2+(a.y-player.y)**2<(b.x-player.x)**2+(b.y-player.y)**2?a:b);aim.x=t.x-camera.x;aim.y=t.y-camera.y;}firing=true;tick(.04);if(boss&&boss.hp>0){if(longRunBoss!==boss){longRunBoss=boss;longRunBossAge=0;}longRunBossAge+=.04;if(longRunBossAge>=30)damageEnemy(boss,1000000000);}for(const z of enemies)longRunSeen.add(z.enemyType);longRunBounds=longRunBounds&&enemies.every(z=>Number.isFinite(z.x)&&Number.isFinite(z.y))&&bullets.length<=400&&feedback.length<=100&&scrap.length<=250&&effects.length<=150&&sparks.length<=600&&hazards.length<=60}");
  }else if(['upgrade','reward'].includes(run('state'))){run("chooseSkill(offeredSkills[0].id,offerVersion)");}
  else if(run('state')==='relic'){run("chooseRelic(offeredRelics[0].id,offerVersion)");}
- else if(run('state')==='experiment'){run("chooseExperiment(offeredExperiments[0].id,offerVersion)");}
- else if(run('state')==='blessing'){run("chooseBlessing(offeredBlessings[0].id,offerVersion)");}
- else if(run('state')==='specialization'){run("chooseSpecialization(offeredSpecializations[0].id,offerVersion)");}
- else if(run('state')==='evolution'){run("chooseWeaponEvolution(offeredWeaponEvolutions[0].id,offerVersion)");}
+ else if(run('state')==='gambiarra'){run('declineGambiarra(offerVersion)');}
+
  else break;
 }
 run('Math.random=longRunOriginalRandom;drawMinimap=longRunMinimap');
@@ -190,11 +193,16 @@ console.log('Full twenty-minute combat/upgrade/boss integration simulation compl
 const fresh=(weapon='machine')=>run(`profile.unlockedRobots=Object.fromEntries(Object.keys(ROBOTS).map(id=>[id,true]));profile.unlockedWeapons=Object.fromEntries(Object.keys(WEAPONS).map(id=>[id,true]));saveProfile();openGarage();selectRobot('prot');selectWeapon('${weapon}');reset();spawn=10000;aim={x:800,y:300,active:true}`);
 fresh();run("globalThis.gemX=player.x+73;globalThis.gemY=player.y+41;globalThis.gemHalo=false;globalThis.gemRing=false;ctx.arc=(x,y,r)=>{if(x===gemX&&y===gemY&&r===14)gemHalo=true};ctx.stroke=()=>{if(ctx.strokeStyle==='#a8f1ff'&&ctx.lineWidth===2)gemRing=true};gems=[{x:gemX,y:gemY}];draw()");assert.equal(run('gemHalo'),true,'XP pickup retains a large luminous halo');assert.equal(run('gemRing'),true,'XP pickup keeps its contrasting outline');
 const acquire=id=>run(`SKILLS.find(s=>s.id==='${id}').apply()`);
-const experimentCases={volatileReactor:()=>{assert.equal(run('player.damage'),22*1.35);assert.ok(Math.abs(run('player.rate')-.32*1.15)<1e-9);},unstableLens:()=>{assert.equal(run('player.projectileSpeed'),1.5);assert.equal(run('player.projectileSize'),1.5);assert.equal(run('player.speed'),190*.85);},lithiumPack:()=>{assert.equal(run('player.maxHp'),130);assert.equal(run('player.hp'),130);assert.equal(run('player.armor'),-1);},scrapCatalyst:()=>{assert.equal(run('player.magnet'),190);assert.equal(run('player.reloadMult'),1.5);},blastCondenser:()=>{assert.equal(run('player.damage'),33);assert.equal(run('player.rate'),.32*1.35);},nervousServo:()=>{assert.equal(run('player.speed'),190*1.35);assert.equal(run('player.armor'),-1);}};
-for(const id of Object.keys(experimentCases)){fresh();run(`state='experiment';offeredExperiments=[BOSS_EXPERIMENTS.find(item=>item.id==='${id}')];offerVersion++;chooseExperiment('${id}',offerVersion)`);experimentCases[id]();assert.equal(run('player.experiments.size'),1);run('reset()');assert.equal(run('player.experiments.size'),0,`${id} is cleared after its own retry`);assert.equal(run('player.damage'),22);assert.equal(run('player.speed'),190);assert.equal(run('player.armor'),0);}
-for(let index=0;index<3;index++){fresh();run(`state='experiment';offeredExperiments=BOSS_EXPERIMENTS.slice(0,3);offerVersion++`);const offeredId=run(`offeredExperiments[${index}].id`);fire('window:keydown',{key:String(index+1),repeat:false,preventDefault(){}});assert.equal(run(`player.experiments.has('${offeredId}')`),true,`boss experiment keyboard slot ${index+1} selects its card`);run('reset()');assert.equal(run('player.experiments.size'),0,`retry clears the effect selected with key ${index+1}`);assert.equal(run('player.damage'),22);}
-fresh();run("state='experiment';offeredExperiments=[BOSS_EXPERIMENTS[0]];offerVersion++");let refusedPrevented=false;fire('window:keydown',{key:'r',repeat:true,preventDefault(){refusedPrevented=true}});assert.equal(run('state'),'experiment','holding R does not prematurely refuse');assert.equal(refusedPrevented,false,'repeated R is not captured');fire('window:keydown',{key:'r',repeat:false,preventDefault(){refusedPrevented=true}});assert.equal(run('state'),'playing','R refuses an experiment and resumes combat');assert.equal(refusedPrevented,true,'R refusal prevents browser defaults');assert.equal(focusedElement,'pause','keyboard focus returns to a visible control after refusal');assert.equal(run('player.experiments.size'),0,'keyboard refusal does not grant the experiment');
-fresh();run('player.experiments=new Set(BOSS_EXPERIMENTS.map(item=>item.id));bossReward=true;tick(.01);offerExperiment()');assert.equal(run('state'),'reward','exhausted boss experiments fall back to the normal temporary module reward');assert.ok(run('offeredSkills.length>0'));elements.get('choices').children.at(-1).onclick();assert.equal(run('state'),'playing');
+for(let index=0;index<3;index++){
+ fresh();run("upgrade('boss')");
+ const id=run(`offeredSkills[${index}].id`);
+ fire('window:keydown',{key:String(index+1),repeat:false,preventDefault(){}});
+ assert.equal(run('previewedSkill'),id);
+ fire('window:keydown',{key:'Enter',repeat:false,preventDefault(){}});
+ assert.equal(run('state'),'playing');assert.ok(run(`player.acquired.has('${id}')`));
+ run('reset()');assert.ok(!run(`player.acquired.has('${id}')`));
+}
+
 fresh();run('player.x=500;player.y=300;hurtPlayer(1,450,300)');assert.equal(run('player.x'),548,'damage knocks the robot 48 px away from the hit source');assert.equal(run('player.y'),300,'horizontal hit preserves the other axis');run('player.inv=0;hurtPlayer(1,600,300)');assert.equal(run('player.x'),500,'opposite-side hit pushes in the opposite direction');
 // Collected salvage and boss parts persist locally; uncollected drops and run skills do not.
 storage.clear();run('profile=emptyProfile();saveProfile()');
@@ -206,13 +214,13 @@ fresh();run('gems=[{x:player.x+17,y:player.y}];tick(.01)');assert.equal(run('xp'
 fresh();run('spawnBoss();damageEnemy(boss,99999)');assert.equal(run('profile.bossParts.brute'),1,'boss defeat awards one named part');assert.equal(JSON.parse(storage.get('screwvivors.profile.v1')).bossParts.brute,1,'boss part saves immediately');run('damageEnemy(boss,1)');assert.equal(run('profile.bossParts.brute'),1,'same defeated boss cannot duplicate its part');run('player.inv=0;hurtPlayer(99999)');assert.equal(run('state'),'over');assert.equal(run('profile.bossParts.brute'),1,'boss part survives the death screen');run('reset()');assert.equal(run('profile.bossParts.brute'),1,'boss parts survive retry');
 run('profile=loadProfile()');assert.equal(run('profile.bolts'),1);assert.equal(run('profile.bossParts.brute'),1,'local profile reloads saved materials');
 const originalSetItem=localStorage.setItem;localStorage.setItem=()=>{throw new Error('quota exceeded')};assert.equal(run('saveProfile()'),false,'blocked storage is reported without crashing');assert.equal(elements.get('profile-save-status').textContent,'SALVAMENTO LOCAL INDISPONÍVEL');assert.equal(elements.get('profile-save-status').style.color,'#ff8b8b','failed saves use an error color');localStorage.setItem=originalSetItem;assert.equal(run('saveProfile()'),true,'profile save recovers after storage becomes available');assert.equal(elements.get('profile-save-status').textContent,'SALVO NESTE DISPOSITIVO');assert.equal(elements.get('profile-save-status').style.color,'#81d7be','successful retry restores the success state');
-// Early-run blessings are distinct run-only choices and can be selected by keyboard or skipped.
-fresh();run('level=2;xp=need;tick(.01)');assert.equal(run('state'),'blessing','level three opens the first workshop blessing');assert.equal(run('offeredBlessings.length'),3);assert.equal(run('new Set(offeredBlessings.map(b=>b.id)).size'),3,'blessing offer has no duplicates');
-const blessingId=run('offeredBlessings[0].id'),blessingVersion=run('offerVersion'),beforeBlessing={damage:run('player.damage'),rate:run('player.rate'),hp:run('player.hp'),maxHp:run('player.maxHp'),magnet:run('player.magnet'),speed:run('player.speed'),armor:run('player.armor')};
-fire('window:keydown',{key:'1',repeat:false,preventDefault(){}});assert.equal(run('state'),'playing','number key selects blessing');assert.equal(run(`player.blessings.has('${blessingId}')`),true);assert.equal(run(`chooseBlessing('${blessingId}',${blessingVersion})`),false,'stale blessing cannot be applied twice');
-if(blessingId==='pulseCoil')assert.equal(run('player.damage'),beforeBlessing.damage*1.25);else if(blessingId==='triggerRegulator')assert.equal(run('player.rate'),beforeBlessing.rate*.8);else if(blessingId==='spareBattery'){assert.equal(run('player.maxHp'),beforeBlessing.maxHp+20);assert.equal(run('player.hp'),beforeBlessing.hp+20);}else if(blessingId==='scrapMagnet')assert.equal(run('player.magnet'),beforeBlessing.magnet*1.75);else if(blessingId==='greasedServos')assert.equal(run('player.speed'),beforeBlessing.speed*1.2);else if(blessingId==='copperPlate')assert.equal(run('player.armor'),beforeBlessing.armor+1);
-run('level=5;xp=need;tick(.01)');assert.equal(run('state'),'blessing','level six opens another blessing');assert.equal(run(`offeredBlessings.some(b=>b.id==='${blessingId}')`),false,'chosen blessing is not offered again this run');assert.equal(run('new Set(offeredBlessings.map(b=>b.id)).size'),3);
-elements.get('choices').children.at(-1).onclick();assert.equal(run('state'),'playing');assert.equal(run('player.blessings.size'),1,'skipping does not grant a blessing');run('level=8;xp=need;tick(.01)');assert.equal(run('state'),'blessing','level nine opens the final scheduled blessing');assert.equal(run('new Set(offeredBlessings.map(b=>b.id)).size'),3);assert.equal(run('offeredBlessings.some(b=>b.id===\''+blessingId+'\')'),false,'previously chosen blessing remains excluded at level nine');run('chooseBlessing(offeredBlessings[0].id,offerVersion)');assert.equal(run('player.blessings.size'),2,'level-nine choice applies once per attempt');run('reset()');assert.equal(run('player.blessings.size'),0,'blessings clear on retry');assert.equal(run('player.damage'),22);assert.equal(run('profile.bolts'),1,'blessings never enter persistent profile');
+for(const milestone of [3,6,9,10]){
+ fresh();run(`level=${milestone-1};xp=need;tick(.01)`);
+ assert.equal(run('state'),'upgrade');assert.equal(run('offeredSkills.length'),3);
+ assert.equal(run('new Set(offeredSkills.map(s=>s.id)).size'),3);
+ elements.get('choices').children.at(-1).onclick();assert.equal(run('state'),'playing');
+}
+
 assert.equal(run('SKILLS.length'),56);
 assert.equal(run('new Set(SKILLS.map(s=>s.id)).size'),56);
 fresh();assert.equal(run('availableSkills().length'),14,'only roots offered initially');
@@ -275,7 +283,7 @@ fresh('disc');acquire('rate');assert.equal(run("availableSkills().some(s=>s.id==
 for(const id of run('Object.keys(WEAPONS)')){
  fresh(id);run("for(const s of SKILLS)if(s.available())s.apply();player.inv=100000;clock=59.9");
  for(let i=0;i<100;i++){
-  if(['upgrade','reward','experiment','blessing','relic'].includes(run('state')))run("el('choices').children.at(-1).onclick()");
+  if(['upgrade','reward','relic'].includes(run('state')))run("el('choices').children.at(-1).onclick()");
   run('firing=true;tick(.04);draw()');
  }
  assert.ok(run('Number.isFinite(player.hp)&&Number.isFinite(player.damage)&&player.ammo>=0&&player.ammo<=magazineSize()'),id+' valid combined state');
@@ -384,14 +392,14 @@ fresh();run('player.frenzy=6;pause()');const overloadValues=elements.get('choice
 // The garage manual reads the canonical catalog without granting modules or spending materials.
 fresh();const beforeManual=run('JSON.stringify({profile,damage:player.damage,acquired:[...player.acquired],state})');run('renderCompendium()');
 assert.equal(run('JSON.stringify({profile,damage:player.damage,acquired:[...player.acquired],state})'),beforeManual,'consulting catalog is read only');
-const manual=elements.get('module-compendium');assert.equal(manual.children.length,23,'manual includes fourteen trees, blessings, experiments and six chassis');
-const manualCards=manual.children.flatMap(group=>group.children[1].children);assert.equal(manualCards.length,109);assert.equal(new Set(manualCards.map(card=>card['data-module'])).size,109,'all catalog entries appear once');
+const manual=elements.get('module-compendium');assert.equal(manual.children.length,21,'manual includes fourteen trees, relics and six chassis');
+const manualCards=manual.children.flatMap(group=>group.children[1].children);assert.equal(manualCards.length,97);assert.equal(new Set(manualCards.map(card=>card['data-module'])).size,97,'all catalog entries appear once');
 assert.ok(manualCards.find(card=>card['data-module']==='rivetMatrix'),'new physical device has its own compendium entry');
 assert.ok(manualCards.find(card=>card['data-module']==='reloadBlade'),'reload-window device has its own compendium entry');
 const pierceManual=manualCards.find(card=>card['data-module']==='pierce');assert.equal(pierceManual.children[3].textContent,'REQUISITO: NÚCLEO CRIOGÊNICO');
 assert.ok(manualCards.find(card=>card['data-module']==='ricochet').children[2].textContent.includes(run("SKILLS.find(s=>s.id==='ricochet').cost")),'manual uses current canonical costs');
-run('renderCompendium()');assert.equal(manual.children.length,23,'reopening catalog replaces instead of duplicating entries');
-console.log('Garage compendium covers86 modules and23 exclusive boss relics without mutating the run or profile.');
+run('renderCompendium()');assert.equal(manual.children.length,21,'reopening catalog replaces instead of duplicating entries');
+console.log('Garage compendium covers 74 modules and 23 exclusive boss relics without mutating the run or profile.');
 assert.ok(manualCards.find(card=>card['data-module']==='ricochet').children[3].textContent.includes('projéteis de retorno; exige ao menos uma arma sem retorno'),'manual explains mixed-arsenal ricochet eligibility');
 
 // One run-only reroll replaces level-up choices without granting a skill or advancing combat.
@@ -402,29 +410,36 @@ assert.equal(run('JSON.stringify({clock,level,xp,need,profile,damage:player.dama
 assert.equal(elements.get('choices').children.at(-2).disabled,true);fire('window:keydown',{key:'1',repeat:false,preventDefault(){}});assert.equal(run('state'),'upgrade','numeric key previews replacement');fire('window:keydown',{key:'Enter',repeat:false,preventDefault(){}});assert.equal(run('state'),'playing','Enter installs replacement');
 run('reset()');assert.equal(run('rerollsRemaining'),1,'retry restores one run-only charge');
 for(const source of ['boss']){run(`upgrade('${source}')`);assert.equal(run('rerollUpgrade(offerVersion)'),false,'boss reward cannot consume level-up reroll');}
-run('offerBlessing()');assert.equal(run('rerollUpgrade(offerVersion)'),false);run('offerExperiment()');assert.equal(run('rerollUpgrade(offerVersion)'),false);
+assert.equal(run('offerBlessing()'),false);assert.equal(run('rerollUpgrade(offerVersion)'),false);run('offerExperiment()');assert.equal(run('rerollUpgrade(offerVersion)'),false);
 fresh();run("for(const s of SKILLS)if(!['damage','rate'].includes(s.id))player.acquired.add(s.id);upgrade()");assert.equal(run('offeredSkills.length'),2);assert.equal(run('rerollUpgrade(offerVersion)'),false,'exhausted pool cannot replace options with fewer or duplicate choices');assert.equal(run('rerollsRemaining'),1,'failed renewal keeps its charge');
 console.log('Limited level-up reroll protects eligibility, stale offers, progress, exhausted pools and retry.');
 fresh();run('pause()');assert.equal(run('rerollUpgrade(offerVersion)'),false,'paused combat cannot renew an offer');assert.equal(run('rerollsRemaining'),1);
 
-// Chassis specialization is a single run-only choice at level ten.
-for(const robot of ['prot','bastion']){
- fresh();run(`openGarage();selectRobot('${robot}');reset();spawn=10000;level=9;xp=need;tick(.01)`);
- assert.equal(run('state'),'specialization');assert.equal(run('offeredSpecializations.length'),3);assert.ok(run('offeredSpecializations.every(s=>SPECIALIZATIONS[runRobot.id].includes(s))'));
- const specVersion=run('offerVersion'),specId=run('offeredSpecializations[0].id'),specTime=run('clock'),profileBeforeSpec=run('JSON.stringify(profile)');run('tick(2)');assert.equal(run('clock'),specTime);assert.equal(run('rerollUpgrade(offerVersion)'),false);
- fire('window:keydown',{key:'1',repeat:false,preventDefault(){}});assert.equal(run('player.specialization'),specId);assert.equal(run('state'),'playing');assert.equal(run(`chooseSpecialization('${specId}',${specVersion})`),false);assert.equal(run('JSON.stringify(profile)'),profileBeforeSpec);
- run('reset()');assert.equal(run('player.specialization'),null);assert.equal(run('specializationOffered'),false);
+// At level 20 chassis and weapon upgrades are installed together.
+for(const robot of ['prot','bastion'])for(const slot of [0,1,2]){
+ fresh();run(`openGarage();selectRobot('${robot}');reset();spawn=10000;level=19;xp=need;tick(.01)`);
+ assert.equal(run('state'),'gambiarra');assert.equal(run('SPECIALIZATIONS[runRobot.id].length'),3);
+ const version=run('offerVersion'),time=run('clock'),saved=run('JSON.stringify(profile)');
+ run('tick(2)');assert.equal(run('clock'),time);assert.equal(run('rerollUpgrade(offerVersion)'),false);
+ const spec=run(`SPECIALIZATIONS[runRobot.id][${slot}].id`);
+ run(`chooseGambiarraChassis('${spec}',offerVersion);weaponSlots.forEach((s,i)=>chooseGambiarraWeapon(i,WEAPON_EVOLUTIONS[s.weapon.id][0].id,offerVersion))`);
+ fire('window:keydown',{key:'Enter',repeat:false,preventDefault(){}});
+ assert.equal(run('player.specialization'),spec);assert.equal(run('state'),'playing');assert.equal(run(`confirmGambiarra(${version})`),false);
+ assert.equal(run('JSON.stringify(profile)'),saved);run('reset()');assert.equal(run('player.specialization'),null);assert.equal(run('gambiarraOffered'),false);
 }
+
 fresh();run('player.specialization="predatorMark";globalThis.markA=createEnemy(900,300);globalThis.markB=createEnemy(950,300);markA.hp=markB.hp=100;damageEnemy(markA,10)');assert.equal(run('markA.hp'),90,'first hit applies mark without bonus');run('damageEnemy(markA,10)');assert.equal(run('markA.hp'),77.5);run('damageEnemy(markB,10);damageEnemy(markA,10)');assert.equal(run('markA.hp'),67.5,'switching targets transfers mark');run('tickStatuses(3);damageEnemy(markA,10)');assert.equal(run('markA.hp'),57.5,'expired mark has no bonus');
 fresh();run('player.specialization="tailDecoy";globalThis.preHitX=player.x;hurtPlayer(1,player.x-100,player.y)');assert.ok(run('player.decoy&&player.decoy.x===preHitX'),'echo stays at pre-knockback location');run('tickStatuses(2)');assert.equal(run('player.decoy'),null);
 fresh();run('player.specialization="nineLives";player.hp=21;enemies=[createEnemy(player.x+60,player.y)];hurtPlayer(2,player.x-100,player.y)');assert.equal(run('player.hp'),19);assert.ok(run('enemies[0].stunTime>=.5'),'crossing critical health interrupts nearby chasers');assert.ok(run('player.specializationCooldown>0'));
 fresh();run('player.specialization="magneticBrake";globalThis.brakeX=player.x+60;hostile=[{x:brakeX,y:player.y,vx:100,vy:0,life:2,r:1}];tick(.1)');assert.ok(Math.abs(run('hostile[0].x-brakeX')-7.5)<1e-8);assert.equal(run('hostile[0].vx'),100,'brake never changes base velocity');
 fresh();run('player.specialization="threatReader";spawnBoss();boss.x=player.x+160;boss.y=player.y;boss.speed=0;boss.timer=0;tickBoss(.01)');assert.ok(Math.abs(run('boss.timer')-1.14)<1e-8,'nearby warning is extended once');run('tickBoss(.1)');assert.ok(Math.abs(run('boss.timer')-1.04)<1e-8,'warning does not extend again each frame');
-console.log('Chassis specializations protect level-ten choice, pause, reset and conditional effects.');
+console.log('Chassis specializations protect level-twenty choice, pause, reset and conditional effects.');
 
-// All specialization slots, refusal, typed damage sources and timed warning synchronization.
-for(const robot of ['prot','bastion'])for(const slot of [0,1,2]){fresh();run(`openGarage();selectRobot('${robot}');reset();level=9;xp=need;spawn=10000;tick(.01)`);const expectedSpec=run(`offeredSpecializations[${slot}].id`);fire('window:keydown',{key:String(slot+1),repeat:false,preventDefault(){}});assert.equal(run('player.specialization'),expectedSpec);}
-fresh();run('level=9;xp=need;tick(.01)');elements.get('choices').children.at(-1).onclick();assert.equal(run('player.specialization'),null);assert.equal(run('offerSpecialization()'),false,'refusal consumes only specialization opportunity');
+fresh();run('level=19;xp=need;tick(.01)');
+fire('window:keydown',{key:'r',repeat:true,preventDefault(){}});assert.equal(run('state'),'gambiarra');
+fire('window:keydown',{key:'r',repeat:false,preventDefault(){}});assert.equal(run('state'),'playing');
+assert.equal(run('player.specialization'),null);assert.equal(run('offerGambiarra()'),false);
+
 fresh();run('player.specialization="grounding";player.armor=1;hurtPlayer(20,0,0,"boss-hazard")');assert.equal(run('player.hp'),87,'grounding reduces hazard amount before armor');run('player.inv=0;hurtPlayer(20,0,0)');assert.equal(run('player.hp'),68,'contact keeps normal armor damage');
 fresh();run('player.specialization="threatReader";bossIndex=1;spawnBoss();boss.x=player.x+160;boss.y=player.y;boss.speed=0;boss.timer=0;enemies=[];tickSpecialBoss(.01)');assert.ok(Math.abs(run('boss.timer')-1.68)<1e-8);assert.ok(run('hazards.every(h=>Math.abs(h.delay-boss.timer-.01)<1e-8)'),'mortar danger waits through extended warning');const safeHp=run('player.hp');run('tickHazards(1.5)');assert.equal(run('player.hp'),safeHp,'extended warning remains harmless');
 fresh();run('player.specialization="tailDecoy";player.skills.shield=1;player.shieldReady=true;hurtPlayer(20,0,0)');assert.equal(run('player.decoy'),null,'absorbed damage does not trigger echo');

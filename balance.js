@@ -1501,7 +1501,9 @@ for(let i=defaults.length-1;i>=0;i--)if(retiredProgressionIds.has(defaults[i].id
 for(const item of defaults)if(item.type==='Especialização'){item.type='Gambiarra';item.unlockLevel=20;item.group='Gambiarras do Biruta';item.notes+=' Escolha conjunta com uma modificação por arma equipada, somente no nível20.';}
 const stableRecord=value=>JSON.stringify(value, function(key,item){return item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item;});
 const clone=x=>JSON.parse(JSON.stringify(x)),byId=new Map(defaults.map(s=>[s.id,s])),attributes=Object.values(fields),reverse=Object.fromEntries(Object.entries(fields).map(([k,v])=>[v,k]));
-const storageKey='screwvivors.balance.v1';let runData=null;
+let runData=null;
+/* editor-only:start */
+const storageKey='screwvivors.balance.v1';
 function validate(skills){
  const errors=[];if(!Array.isArray(skills)||skills.length>256)return {ok:false,errors:['Catálogo deve ser uma lista de até256 módulos.']};
  const ids=new Set();for(const s of skills){if(!s||typeof s!=='object'||typeof s.id!=='string'||!/^([a-zA-Z][a-zA-Z0-9_-]{0,63})$/.test(s.id)){errors.push('ID de módulo inválido.');continue;}if(ids.has(s.id))errors.push('ID duplicado: '+s.id);ids.add(s.id);const base=byId.get(s.id);if(retiredProgressionIds.has(s.id))errors.push(s.id+': melhoria removida do jogo.');
@@ -1537,6 +1539,7 @@ function migrate(skills,revision=true){
 }
 function load(){try{const envelope=JSON.parse(root.localStorage?.getItem(storageKey)||'null');if(envelope?.version===1){const skills=migrate(envelope.skills,envelope.catalogRevision??1);if(validate(skills).ok)return skills;}}catch(_){}return clone(defaults);}
 function save(skills){const check=validate(skills);if(!check.ok)return check;try{if(!root.localStorage)throw Error('Armazenamento indisponível');root.localStorage.setItem(storageKey,JSON.stringify({version:1,catalogRevision:CATALOG_REVISION,skills:clone(skills)}));return {ok:true,errors:[]};}catch(_){return {ok:false,errors:['Não foi possível salvar neste dispositivo.']};}}
+/* editor-only:end */
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 function snapshot(){runData=freeze(load());return runData;}
 function apply(id,p,original=()=>{}){
@@ -1557,5 +1560,5 @@ function applyWeapon(id,p){
  return true;
 }
 function describe(item,base){if(!base||JSON.stringify(item.effects)!==JSON.stringify(byId.get(item.id)?.effects)||item.description!==byId.get(item.id)?.description){const mods=item.effects.map(e=>e.attribute+' '+e.operator+e.value+(e.unit?' '+e.unit:'')).join('; ');return {benefit:(item.description!==byId.get(item.id)?.description?item.description+' ':'')+(mods?'MODIFICADORES: '+mods+'. ':'')+(item.condition?'CONDIÇÕES FIXAS: '+item.condition:'Sem efeito condicional adicional.'),cost:'Modificadores acima substituem os valores diretos originais.'};}return {benefit:base.benefit,cost:base.cost||''};}
-root.ScrewBalance=Object.freeze({catalogRevision:CATALOG_REVISION,storageKey,catalog:freeze(clone(defaults)),attributes:Object.freeze(attributes),validate,migrate,save,load,snapshot,apply,applyWeapon,describe});
+root.ScrewBalance=Object.freeze({catalogRevision:CATALOG_REVISION,catalog:freeze(clone(defaults)),attributes:Object.freeze(attributes),/* editor-api:start */storageKey,validate,migrate,save,load,/* editor-api:end */snapshot,apply,applyWeapon,describe});
 })(typeof window!=='undefined'?window:globalThis);
